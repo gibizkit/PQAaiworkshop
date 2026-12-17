@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Zephyr Cycle Extractor</title>
+<style>
+:root{--bg:#fff;--fg:#172b4d;--mut:#5e6c84;--acc:#0052cc;--box:#f4f5f7}
+@media (prefers-color-scheme:dark){:root{--bg:#1d2125;--fg:#dee4ea;--mut:#9fadbc;--acc:#579dff;--box:#22272b}}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,sans-serif;max-width:860px;margin:32px auto;padding:0 16px}
+a.bm{display:inline-block;padding:10px 18px;background:var(--acc);color:#fff;border-radius:6px;text-decoration:none;font-weight:600;cursor:grab}
+ol li{margin:6px 0} .note{background:var(--box);padding:10px 14px;border-radius:6px;color:var(--mut)}
+table.mode{border-collapse:collapse;font-size:14px} table.mode td,table.mode th{border:1px solid #c1c7d0;padding:4px 8px;text-align:left}
+code{background:var(--box);padding:1px 4px;border-radius:3px}
+#drop{border:2px dashed #c1c7d0;border-radius:8px;padding:16px;text-align:center;color:var(--mut);cursor:pointer;margin-top:8px}
+#drop.on{border-color:var(--acc)}
+#view:empty{display:none} #view{margin:20px -200px 40px}
+@media(max-width:1300px){#view{margin:20px 0 40px}}
+</style></head><body>
+<h1>Zephyr Cycle Extractor</h1>
+<p>ลากปุ่มนี้ไปวางที่แถบ Bookmarks ของ Chrome/Edge (ครั้งเดียว):</p>
+<p><a class="bm" id="bm" href="#">Zephyr Cycle Extractor</a></p>
+<p>ปุ่มเดียวใช้ได้ทั้งสองแบบ — ดูเองจากหน้า Jira ที่เปิดอยู่:</p>
+<table class="mode"><tr><th>หน้าที่เปิดอยู่</th><th>ปุ่มทำอะไร</th></tr>
+<tr><td><b>Zephyr Essential (v2)</b> — Test Cycles<br><code>…#!/v2/testCycles?folderId=…</code></td>
+<td>กดครั้งเดียว ได้ทุก cycle ใน folder ที่เลือกอยู่ (ไม่ได้เลือก folder = ทั้งโปรเจกต์)</td></tr>
+<tr><td><b>Zephyr Squad</b> — Cycle Summary<br><code>selectedItem=com.thed.zephyr.je__cycle-summary</code></td>
+<td>ถาม Release / regex ชื่อ folder / sub-folder → หน้าเปลี่ยนเป็นหน้าว่าง (ปกติ) → กดปุ่มอีกครั้ง</td></tr></table>
+<p>ผลจะขึ้นเป็นตาราง เลือก <b>Folder ใหญ่</b> ได้ (สรุปแยกตาม folder ย่อยให้) · ปุ่ม <b>Copy → Excel</b> วางลง Excel เป็นช่อง ๆ · <b>Copy JSON</b> / <b>Download .json</b> ไว้ส่งให้ Claude (ไม่มี token หรือรหัสผ่านในข้อมูล)</p>
+<p class="note">Exec % = (WIP + Pass + Fail + N/A) ÷ (Total − Defer) · ถ้าปุ่มฟ้องว่าหาโปรเจกต์ไม่เจอ ให้เปิดหน้า Zephyr ของโปรเจกต์ให้โหลดเสร็จก่อน</p>
+<h3>เปิดไฟล์ .json ที่ดาวน์โหลดไว้</h3>
+<div id="drop">ลากไฟล์ .json มาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์<input type="file" accept=".json" hidden></div>
+<div id="view"></div>
+
+<!-- Everything inside this script is also the bookmarklet (the page turns it into the button's link). -->
+<script id="zq-core">
+/* Result box. host = draw inside that element instead of a floating box.
+   v2: pick a parent folder from the dropdown -> rows are grouped by its direct sub-folders.
+   "Copy → Excel" copies the table as tab-separated cells (+ HTML), so pasting into Excel fills one cell per value. */
+function zqShow(data, host) {
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var text = JSON.stringify(data);
+  var fname = ('zephyr_' + data.project + '_' + (data.release || data.folder || 'all') + '_' + String(data.fetchedAt).slice(0, 10)).replace(/[^\w-]+/g, '-') + '.json';
+  var v2 = data.source === 'v2';
+  var ST = ['PASS', 'FAIL', 'BLOCKED', 'WIP', 'NOT APPLICABLE', 'DEFERRED', 'UNEXECUTED'];
+  var NUMH = ['Total', 'Pass', 'Fail', 'Block', 'WIP', 'N/A', 'Defer', 'Unexec', 'Exec %'];
+  var nums = function (c) {
+    var g = function (k) { return (c.status || {})[k] || 0; };
+    var ex = g('WIP') + g('PASS') + g('FAIL') + g('NOT APPLICABLE'), d = (c.total || 0) - g('DEFERRED');
+    return [c.total || 0, g('PASS'), g('FAIL'), g('BLOCKED'), g('WIP'), g('NOT APPLICABLE'), g('DEFERRED'), g('UNEXECUTED'), d > 0 ? Math.round((1000 * ex) / d) / 10 + '%' : '-'];
+  };
+  var sum = function (list) {
+    var t = { total: 0, status: {} };
+    list.forEach(function (c) { t.total += c.total || 0; ST.forEach(function (k) { t.status[k] = (t.status[k] || 0) + ((c.status || {})[k] || 0); }); });
+    return t;
+  };
+  var byName = function (a, b) { return String(a).localeCompare(String(b), undefined, { numeric: true }); };
+  var base = v2 ? (data.folder || '') : '';
+  var under = function (fn, sel) { return !sel || fn === sel || fn.indexOf(sel + '/') === 0; };
+  var paths = {};
+  if (v2) data.cycles.forEach(function (c) {
+    var parts = String(c.folder || '/').split('/').filter(Boolean), p = '';
+    parts.forEach(function (x) { p += '/' + x; if (under(p, base)) paths[p] = (paths[p] || 0) + 1; });
+  });
+  var pref = {};
+  try { pref = JSON.parse(localStorage.getItem('zq_view') || '{}'); } catch (e) {}
+  var st = { sel: base, mode: pref.mode === 'detail' ? 'detail' : 'sum' };
+  if (v2 && pref.sel && paths[pref.sel] && pref.project === data.project) st.sel = pref.sel;
+  var labels = v2 ? ['Folder ย่อย', 'Key', 'Test Cycle'] : ['Folder', 'Sub-folder'];
+  /* rows: [{k:'g'|'i'|'t', v:[...]}] for the current folder + mode */
+  var build = function () {
+    var groups = {}, order = [], out = [];
+    if (v2) {
+      var list = data.cycles.filter(function (c) { return under(c.folder || '/', st.sel); });
+      list.forEach(function (c) {
+        var rest = String(c.folder || '/').slice(st.sel.length).split('/').filter(Boolean);
+        var g = rest.length ? rest[0] : '(cycle ใน folder นี้)';
+        if (!groups[g]) { groups[g] = []; order.push(g); }
+        groups[g].push({ c: c, sub: rest.join('/') || g });
+      });
+      order.sort(byName);
+      order.forEach(function (g) {
+        var items = groups[g];
+        out.push({ k: 'g', v: [g, '', items.length + ' cycle'].concat(nums(sum(items.map(function (x) { return x.c; })))) });
+        if (st.mode === 'detail') items.forEach(function (x) { out.push({ k: 'i', v: [x.sub, x.c.key || '', x.c.name].concat(nums(x.c)) }); });
+      });
+      out.push({ k: 't', v: ['รวมทั้งหมด', '', list.length + ' cycle'].concat(nums(sum(list))) });
+    } else {
+      data.cycles.forEach(function (c) {
+        out.push({ k: 'g', v: [c.name, ''].concat(nums(c)) });
+        if (st.mode === 'detail') (c.folders || []).forEach(function (f) { out.push({ k: 'i', v: [c.name, f.name].concat(nums(f)) }); });
+      });
+      out.push({ k: 't', v: ['รวมทั้งหมด', ''].concat(nums(sum(data.cycles))) });
+    }
+    return out;
+  };
+  var titleOf = function () {
+    if (!v2) return esc(data.project) + ' · ' + esc(data.release) + ' — ' + data.matched + ' จาก ' + data.totalCyclesInVersion + ' folder';
+    var n = data.cycles.filter(function (c) { return under(c.folder || '/', st.sel); }).length;
+    return esc(data.project) + ' · ' + esc(st.sel || 'ทุก folder') + ' — ' + n + ' จาก ' + data.totalCyclesInProject + ' cycle';
+  };
+  var opts = '';
+  if (v2) {
+    opts = '<option value="' + esc(base) + '">' + esc(base || 'ทุก folder') + '</option>';
+    Object.keys(paths).filter(function (p) { return p !== base; }).sort(byName).forEach(function (p) {
+      var depth = p.split('/').length - Math.max(1, base.split('/').length);
+      opts += '<option value="' + esc(p) + '">' + new Array(depth + 1).join('   ') + esc(p.split('/').pop()) + ' (' + paths[p] + ')</option>';
+    });
+  }
+  var hasSub = v2 || data.cycles.some(function (c) { return c.folders && c.folders.length; });
+  var old = document.getElementById('zq-box'); if (old) old.remove();
+  var box = document.createElement('div');
+  box.id = 'zq-box';
+  box.style.cssText = (host ? 'position:relative;' : 'position:fixed;inset:20px;z-index:99999;box-shadow:0 8px 30px rgba(0,0,0,.3);')
+    + 'background:#fff;color:#172b4d;font:13px system-ui,sans-serif;padding:16px;border:2px solid #0052cc;border-radius:8px;overflow:auto;text-align:left';
+  var btn = 'padding:6px 14px;margin-right:6px';
+  box.innerHTML = '<h2 id="zq-h" style="margin:0 0 6px;font-size:17px"></h2>'
+    + '<div style="margin-bottom:8px;color:#5e6c84">ไม่มี token/รหัสผ่านในข้อมูลนี้ · กด <b>Copy → Excel</b> แล้ววางใน Excel ได้เป็นช่อง ๆ · ส่งให้ Claude ใช้ <b>Copy JSON</b> / <b>Download</b></div>'
+    + (v2 ? '<label style="margin-right:12px">Folder ใหญ่: <select id="zq-sel" style="max-width:520px">' + opts + '</select></label>' : '')
+    + (hasSub ? '<label style="margin-right:12px">แสดง: <select id="zq-mode"><option value="sum">สรุปตาม ' + (v2 ? 'folder ย่อย' : 'folder') + '</option><option value="detail">' + (v2 ? 'folder ย่อย + ทุก cycle' : 'folder + sub-folder') + '</option></select></label>' : '')
+    + '<div style="margin:8px 0">'
+    + '<button id="zq-xl" style="' + btn + ';background:#0052cc;color:#fff;border:1px solid #0052cc;border-radius:4px;font-weight:600">Copy → Excel</button>'
+    + '<button id="zq-copy" style="' + btn + '">Copy JSON</button>'
+    + '<button id="zq-dl" style="' + btn + '">Download .json</button>'
+    + '<button id="zq-x" style="padding:6px 14px">Close</button> <span id="zq-msg" style="color:#00875a"></span></div>'
+    + '<div id="zq-tbl"></div><textarea id="zq-t" readonly style="width:100%;height:70px;margin-top:10px;font:11px monospace;box-sizing:border-box"></textarea>';
+  (host || document.body).appendChild(box);
+  var ta = box.querySelector('#zq-t'), msg = box.querySelector('#zq-msg'), tbl = box.querySelector('#zq-tbl');
+  var sel = box.querySelector('#zq-sel'), mode = box.querySelector('#zq-mode');
+  if (sel) sel.value = st.sel;
+  if (mode) mode.value = st.mode;
+  var rows = [];
+  var tableHtml = function (forClip) {
+    var bg = { g: st.mode === 'detail' ? '#f4f5f7' : '', t: '#deebff', i: '' };
+    var h = '<table style="border-collapse:collapse;' + (forClip ? '' : 'width:100%;') + 'color:#172b4d" border="1" cellpadding="4"><tr style="background:#f4f5f7">'
+      + labels.concat(NUMH).map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr>';
+    rows.forEach(function (r) {
+      var bold = r.k === 't' || (r.k === 'g' && st.mode === 'detail');
+      h += '<tr style="' + (bg[r.k] ? 'background:' + bg[r.k] + ';' : '') + (bold ? 'font-weight:700' : '') + '">'
+        + r.v.map(function (x, i) { return '<td' + (i === 0 && !forClip ? ' style="max-width:380px;word-break:break-word"' : '') + '>' + esc(x) + '</td>'; }).join('') + '</tr>';
+    });
+    return h + '</table>';
+  };
+  var render = function () {
+    rows = build();
+    tbl.innerHTML = tableHtml(false);
+    box.querySelector('#zq-h').innerHTML = titleOf();
+    try { localStorage.setItem('zq_view', JSON.stringify({ project: data.project, sel: st.sel, mode: st.mode })); } catch (e) {}
+  };
+  if (sel) sel.onchange = function () { st.sel = sel.value; render(); msg.textContent = ''; };
+  if (mode) mode.onchange = function () { st.mode = mode.value; render(); msg.textContent = ''; };
+  render();
+  ta.value = text;
+  var fallback = function (s) { ta.value = s; ta.select(); document.execCommand('copy'); ta.value = text; };
+  box.querySelector('#zq-xl').onclick = function () {
+    var clean = function (x) { return String(x).replace(/[\t\r\n]+/g, ' '); };
+    var tsv = [labels.concat(NUMH)].concat(rows.map(function (r) { return r.v; })).map(function (r) { return r.map(clean).join('\t'); }).join('\n');
+    var html = '<html><body>' + tableHtml(true) + '</body></html>';
+    var done = function () { msg.textContent = 'คัดลอก ' + rows.length + ' แถวแล้ว — ไปวางใน Excel ได้เลย'; };
+    if (navigator.clipboard && window.ClipboardItem) {
+      navigator.clipboard.write([new ClipboardItem({ 'text/plain': new Blob([tsv], { type: 'text/plain' }), 'text/html': new Blob([html], { type: 'text/html' }) })])
+        .then(done, function () { fallback(tsv); done(); });
+    } else { fallback(tsv); done(); }
+  };
+  box.querySelector('#zq-copy').onclick = function () {
+    var done = function () { msg.textContent = 'คัดลอก JSON สำเร็จ'; };
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { fallback(text); done(); });
+    else { fallback(text); done(); }
+  };
+  box.querySelector('#zq-dl').onclick = function () {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+    a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+    msg.textContent = 'ดาวน์โหลด ' + fname + ' สำเร็จ';
+  };
+  box.querySelector('#zq-x').onclick = function () { box.remove(); };
+}
+
+/* "Working…" badge shown while data is being pulled. zqBusy('text') shows/updates it, zqBusy() hides it. */
+function zqBusy(msg) {
+  var el = document.getElementById('zq-busy');
+  if (!msg) { if (el) el.remove(); return; }
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'zq-busy';
+    el.style.cssText = 'position:fixed;top:16px;left:50%;transform:translateX(-50%);z-index:2147483647;background:#0052cc;color:#fff;'
+      + 'font:600 14px system-ui,sans-serif;padding:10px 18px;border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.3);display:flex;gap:10px;align-items:center';
+    el.innerHTML = '<style>@keyframes zqspin{to{transform:rotate(360deg)}}</style>'
+      + '<span style="width:16px;height:16px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:zqspin .8s linear infinite"></span>'
+      + '<span id="zq-busy-t"></span>';
+    document.body.appendChild(el);
+  }
+  el.querySelector('#zq-busy-t').textContent = '[Zephyr Cycle Extractor] ' + msg;
+}
+
+/* Bookmarklet entry: looks at the current page and picks Zephyr Essential v2 or Zephyr Squad. */
+async function zqRun() {
+  try { await zqRunInner(); } finally { zqBusy(); }
+}
+async function zqRunInner() {
+  var say = function (m) { zqBusy(); alert('[Zephyr Cycle Extractor]\n' + m); };
+  var host = location.hostname;
+  var jget = function (u, o) { return fetch(u, o).then(function (r) { if (!r.ok) throw new Error(u.split('?')[0] + ' -> HTTP ' + r.status); return r.json(); }); };
+  try {
+    if (/zephyr4jiracloud\.com$/.test(host)) return await zqSquadStep2();
+    if (!/\.atlassian\.net$/.test(host)) { say('ใช้ปุ่มนี้ที่หน้า Zephyr ของ Jira (…atlassian.net) เท่านั้น'); return; }
+
+    var frame = [].slice.call(document.querySelectorAll('iframe')).find(function (f) { return /zephyr4jiracloud\.com/.test(f.src || ''); })
+      || document.querySelector('iframe[id*="zephyr" i], iframe[name*="zephyr" i]');
+    var pick = function (u) {
+      try {
+        var x = new URL(u, location.href), sp = x.searchParams;
+        return sp.get('project.key') || sp.get('projectKey') || (x.pathname.match(/\/projects\/([^/?#]+)/) || [])[1] || sp.get('project.id') || sp.get('projectId') || sp.get('pid') || '';
+      } catch (e) { return ''; }
+    };
+    var key = pick(location.href) || (frame ? pick(frame.src || '') : '');
+    if (!key) {
+      key = (prompt('หา Project จาก URL ไม่เจอ — ใส่ Project key (เช่น NN, MTMPC)', '') || '').trim();
+      if (!key) return;
+    }
+    zqBusy('กำลังตรวจโปรเจกต์ ' + key + ' …');
+    var project = await jget('/rest/api/2/project/' + encodeURIComponent(key));
+
+    var isSquadPage = /cycle-summary|search-test-executions/i.test(location.href);
+    if (!isSquadPage) {
+      zqBusy('กำลังตรวจว่า ' + project.key + ' ใช้ Zephyr แบบไหน …');
+      var v2 = null;
+      try { v2 = await zqV2Context(project, jget); } catch (e) { v2 = null; }
+      if (v2) return await zqV2Fetch(project, v2);
+    }
+    if (!frame) { say('ไม่พบหน้า Zephyr บนหน้านี้\nเปิดหน้า Zephyr › Cycle Summary (Squad) หรือ Test Cycles (v2) ของโปรเจกต์ให้โหลดเสร็จก่อน แล้วกดปุ่มนี้อีกครั้ง'); return; }
+    return await zqSquadStep1(project, frame, jget);
+  } catch (e) {
+    say('ผิดพลาด: ' + e.message);
+  }
+}
+
+/* ---------- Zephyr Essential v2: one click. Jira hands out the Zephyr context token for its own iframe; we ask for it the same way. ---------- */
+async function zqV2Context(proj, jget) {
+  var body = new URLSearchParams({ 'plugin-key': 'com.thed.zephyr.je', 'product-context': JSON.stringify({ 'project.id': proj.id, 'project.key': proj.key }),
+    key: 'main-project-page', width: '100%', height: '100%', classifier: 'json' });
+  var ctx = await jget('/plugins/servlet/ac/com.thed.zephyr.je/main-project-page', { method: 'POST', body: body, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+  if (!ctx.contextJwt) return null;
+  var B = (ctx.origin || 'https://prod-play.zephyr4jiracloud.com') + '/connect/backend/rest/tests/2.0';
+  var H = { accept: 'application/json', authorization: 'JWT ' + ctx.contextJwt, 'jira-project-id': String(proj.id) };
+  var zget = function (p) { return fetch(B + p, { headers: H }).then(function (r) { if (!r.ok) throw new Error('Zephyr ' + p.split('?')[0] + ' -> HTTP ' + r.status); return r.json(); }); };
+  var zp = await zget('/project/' + proj.id);
+  return zp && zp.kanoahTestsEnabled ? { zget: zget } : null;
+}
+
+async function zqV2Fetch(proj, v2) {
+  /* v2 status names -> the Squad names the table and fill_template.py already use */
+  var NAME = { 'not executed': 'UNEXECUTED', 'in progress': 'WIP', 'pass': 'PASS', 'fail': 'FAIL', 'blocked': 'BLOCKED', 'not applicable': 'NOT APPLICABLE', 'deferred': 'DEFERRED' };
+  zqBusy('Zephyr v2 · กำลังโหลดรายการสถานะ …');
+  var legend = await v2.zget('/testresultstatus?projectId=' + proj.id);
+  var byId = {}; legend.forEach(function (s) { byId[s.id] = NAME[String(s.name).trim().toLowerCase()] || String(s.name).trim().toUpperCase(); });
+
+  var folder = '';
+  var fm = /[?&]folderId=(\d+)/.exec(location.hash) || /[?&]folderId=(\d+)/.exec(location.search);
+  if (fm) {
+    zqBusy('Zephyr v2 · กำลังหา folder ที่เลือกอยู่ …');
+    var parts = [], fid = fm[1];
+    for (var guard = 0; fid && guard < 20; guard++) {
+      var f = await v2.zget('/folder/' + fid + '?projectId=' + proj.id);
+      parts.unshift(String(f.name || '').trim());
+      fid = f.parentId;
+    }
+    folder = '/' + parts.join('/');
+  }
+
+  var F = 'id,key,name,testCaseCount,testResultStatuses,folder(id,name,fullName)';
+  var Q = 'testRun.projectId IN (' + proj.id + ')';
+  var runs = [], start = 0, total = null;
+  while (true) {
+    var j = await v2.zget('/testrun/search?fields=' + encodeURIComponent(F) + '&query=' + encodeURIComponent(Q) + '&maxResults=100&startAt=' + start);
+    total = j.total; runs.push.apply(runs, j.results || []);
+    zqBusy('Zephyr v2 · กำลังดึง cycle ' + runs.length + '/' + total + ' …');
+    if (!j.results || !j.results.length || runs.length >= total) break;
+    start += j.results.length;
+  }
+  var keyNum = function (k) { var m = /-R(\d+)$/.exec(k || ''); return m ? +m[1] : 0; };
+  var cycles = runs.filter(function (r) {
+    var fn = (r.folder && r.folder.fullName) || '/';
+    return !folder || fn === folder || fn.indexOf(folder + '/') === 0;
+  }).sort(function (a, b) {
+    var fa = (a.folder && a.folder.fullName) || '', fb = (b.folder && b.folder.fullName) || '';
+    return fa === fb ? keyNum(a.key) - keyNum(b.key) : fa.localeCompare(fb);
+  }).map(function (r) {
+    var status = {}, sum = 0;
+    Object.keys(r.testResultStatuses || {}).forEach(function (id) { var n = byId[id] || ('STATUS ' + id); status[n] = (status[n] || 0) + r.testResultStatuses[id]; sum += r.testResultStatuses[id]; });
+    var tot = Math.max(r.testCaseCount || 0, sum);
+    if (tot > sum) status.UNEXECUTED = (status.UNEXECUTED || 0) + tot - sum;
+    return { key: r.key, name: (r.name || '').trim(), folder: (r.folder && r.folder.fullName) || '/', total: tot, executed: tot - (status.UNEXECUTED || 0), status: status };
+  });
+  zqBusy();
+  zqShow({ source: 'v2', fetchedAt: new Date().toISOString(), project: proj.key, projectId: String(proj.id), folder: folder,
+    totalCyclesInProject: runs.length, matched: cycles.length, cycles: cycles });
+}
+
+/* ---------- Zephyr Squad: two clicks (same as the original extractor). Its API only answers from inside the Zephyr frame. ---------- */
+async function zqSquadStep1(project, frame, jget) {
+  zqBusy();
+  var say = function (m) { zqBusy(); alert('[Zephyr Cycle Extractor]\n' + m); };
+  var key = project.key;
+  var last = {};
+  try { last = JSON.parse(localStorage.getItem('zq_last') || '{}'); } catch (e) {}
+  var release = prompt('ชื่อ Release ตรงตาม Jira (เช่น 2026 11 21-22)', last.release || '');
+  if (!release) return;
+  var match = prompt('เลือก Folder ด้วย regex\n•  ^UAT_  = ขึ้นต้นด้วย UAT_\n•  ^(UAT_|SIT_)  = UAT_ หรือ SIT_\n•  .  (จุดตัวเดียว) = ทุก folder', last.match || '^UAT_');
+  if (match == null) return;
+  try { new RegExp(match); } catch (e) { say('regex ไม่ถูกต้อง: ' + match); return; }
+  var fAns = prompt('รวม sub-folder ด้วยไหม? (y = ใช่ ใช้กับ Regression report / n = ไม่ ใช้ยอดรวม folder)', last.folders || (/REG_ALL/i.test(match) ? 'y' : 'n'));
+  if (fAns == null) return;
+  var folders = /^y/i.test(fAns.trim()) ? 'y' : 'n';
+  try { localStorage.setItem('zq_last', JSON.stringify({ release: release, match: match, folders: folders })); } catch (e) {}
+  zqBusy('Zephyr Squad · กำลังหา Release "' + release + '" …');
+  var versions = await jget('/rest/api/2/project/' + encodeURIComponent(key) + '/versions');
+  var v = versions.find(function (x) { return x.name.trim() === release.trim(); });
+  if (!v) { say('ไม่พบ Release "' + release + '"\nชื่อที่มีอยู่ (ล่าสุด):\n' + versions.slice(-15).map(function (x) { return x.name; }).join('\n')); return; }
+  say('ขั้นที่ 1/2 เสร็จ\nหน้าจะเปลี่ยนเป็นหน้าว่าง (ปกติ) — รอ 3 วินาที แล้วกดปุ่มนี้อีกครั้ง');
+  var cfg = { key: key, projectId: project.id, versionId: v.id, release: v.name, match: match, folders: folders };
+  location.href = frame.src.split('#')[0] + '#zq1=' + encodeURIComponent(JSON.stringify(cfg));
+}
+
+async function zqSquadStep2() {
+  var say = function (m) { zqBusy(); alert('[Zephyr Cycle Extractor]\n' + m); };
+  var m = location.hash.match(/zq1=([^&]+)/);
+  if (!m) { say('เริ่มจากหน้า Jira › Zephyr › Cycle Summary ก่อน (กดปุ่มนี้ที่หน้านั้น)'); return; }
+  var cfg = JSON.parse(decodeURIComponent(m[1]));
+  var jwt = new URL(location.href).searchParams.get('jwt');
+  var acpt = (document.querySelector('meta[name="acpt"]') || {}).content;
+  if (!jwt || !acpt) { say('หน้ายังโหลดไม่เสร็จหรือ session หมดอายุ — รออีกนิดแล้วกดใหม่ หรือกลับไปเริ่มที่หน้า Cycle Summary'); return; }
+  var q = '&projectId=' + cfg.projectId + '&versionId=' + cfg.versionId + '&jwt=' + jwt;
+  var zget = async function (path) {
+    var r = await fetch('/connect/public/rest/api/1.0' + path + q, { headers: { Accept: 'application/json', 'X-acpt': acpt } });
+    if (!r.ok) throw new Error('Zephyr ตอบ HTTP ' + r.status + ' — session น่าจะหมดอายุ ให้กลับไปหน้า Cycle Summary แล้วเริ่มใหม่');
+    return r.json();
+  };
+  zqBusy('Zephyr Squad · กำลังดึงรายการ folder ของ ' + cfg.release + ' …');
+  var all = await zget('/cycles/search?expand=executionSummaries,folderSummaries');
+  var re = new RegExp(cfg.match, 'i');
+  var near = new RegExp(cfg.match.replace(/^\^/, ''), 'i');
+  var cycles = [], excluded = [];
+  for (var i = 0; i < all.length; i++) {
+    var c = all[i], name = (c.name || '').trim();
+    if (!re.test(name)) { if (near.test(name)) excluded.push(name); continue; }
+    var status = {};
+    (c.executionSummaries || []).forEach(function (s) { status[s.executionStatusName] = s.count; });
+    var row = { name: name, total: c.totalExecutions, executed: c.totalExecuted, status: status, folderCount: c.totalFolders || 0 };
+    if (cfg.folders === 'y' && row.folderCount > 0) {
+      zqBusy('Zephyr Squad · กำลังดึง sub-folder ของ ' + name + ' (' + (i + 1) + '/' + all.length + ') …');
+      var fs = await zget('/folders?cycleId=' + encodeURIComponent(c.id) + '&expand=executionSummaries');
+      row.folders = fs.map(function (f) {
+        var st = {};
+        (f.executionSummaries || []).forEach(function (s) { st[s.executionStatusName] = s.count; });
+        return { name: (f.name || '').trim(), total: f.totalExecutions, status: st };
+      });
+    }
+    cycles.push(row);
+  }
+  zqBusy();
+  zqShow({ fetchedAt: new Date().toISOString(), project: cfg.key, release: cfg.release, versionId: String(cfg.versionId),
+    totalCyclesInVersion: all.length, matched: cycles.length, excluded: excluded, cycles: cycles });
+}
+</script>
+
+<script>
+(function () {
+  /* Turn the core script above into the bookmarklet link, then run zqRun(). */
+  var src = document.getElementById('zq-core').textContent;
+  var code = src.split('\n').filter(function (l) { var t = l.trim(); return t && t.indexOf('//') !== 0; }).join('\n');
+  var bm = document.getElementById('bm');
+  bm.href = 'javascript:' + encodeURIComponent('(function(){' + code + '\nzqRun();})();');
+  bm.onclick = function (e) { e.preventDefault(); alert('ลากปุ่มนี้ไปวางที่แถบ Bookmarks แล้วกดจากหน้า Zephyr ใน Jira นะคะ'); };
+
+  var drop = document.getElementById('drop'), inp = drop.querySelector('input'), view = document.getElementById('view');
+  function load(f) {
+    f.text().then(function (t) {
+      var d = JSON.parse(t);
+      if (!d.cycles) throw new Error('ไม่ใช่ไฟล์จากปุ่ม Zephyr Cycle Extractor');
+      view.innerHTML = ''; zqShow(d, view); view.scrollIntoView({ behavior: 'smooth' });
+    }).catch(function (e) { alert('เปิดไฟล์ไม่ได้: ' + e.message); });
+  }
+  drop.onclick = function () { inp.click(); };
+  inp.onchange = function () { if (inp.files[0]) load(inp.files[0]); };
+  drop.ondragover = function (e) { e.preventDefault(); drop.classList.add('on'); };
+  drop.ondragleave = function () { drop.classList.remove('on'); };
+  drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove('on'); if (e.dataTransfer.files[0]) load(e.dataTransfer.files[0]); };
+})();
+</script>
+</body></html>

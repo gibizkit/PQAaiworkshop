@@ -1,0 +1,1372 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>UAT × AI Co-Creator Playbook</title>
+<meta name="description" content="คู่มือ workshop UAT × AI Co-Creator พร้อม prompt ให้ copy ไปลองใช้ทีละขั้น">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column (~760px) that follows the workshop run-time; data blocks and tables widen to 980px. */
+:root{
+  --bg:#F5F6F4; --surface:#FFFFFF; --sunk:#ECEEEA; --fg:#1C2321; --muted:#5B6662; --line:#D5DAD5;
+  --accent:#0E6B5C; --accent-soft:#DCEFE9; --warn:#A8481F; --warn-soft:#F8E6DC;
+  --c-plan:#5B6FC9; --c-design:#2a9686a8; --c-data:#DDB04A; --c-exec:#A9411D; --c-reg:#F0BBA2; --c-defect:#5A3283; --c-report:#8C99A4;
+  --f-display:"Bai Jamjuree","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121715; --surface:#1A201E; --sunk:#222a27; --fg:#E6ECE9; --muted:#9AA7A2; --line:#2F3A36;
+  --accent:#5CC9B2; --accent-soft:#183A33; --warn:#F09A72; --warn-soft:#3A241B;
+  --c-plan:#8A9BEA; --c-design:#4CC2B0; --c-data:#E3B758; --c-exec:#E7794F; --c-reg:#F2B79C; --c-defect:#B48AD8; --c-report:#9AABB8;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121715; --surface:#1A201E; --sunk:#222a27; --fg:#E6ECE9; --muted:#9AA7A2; --line:#2F3A36;
+  --accent:#5CC9B2; --accent-soft:#183A33; --warn:#F09A72; --warn-soft:#3A241B;
+  --c-plan:#8A9BEA; --c-design:#4CC2B0; --c-data:#E3B758; --c-exec:#E7794F; --c-reg:#F2B79C; --c-defect:#B48AD8; --c-report:#9AABB8;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:980px;margin:0 auto}
+.col{max-width:760px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,44px);font-weight:700}
+h2{font-size:clamp(23px,3.2vw,29px);font-weight:700}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{padding-block:48px 28px;border-bottom:1px solid var(--line);display:grid;gap:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.meta b{color:var(--fg);font-weight:500}
+.draft{display:inline-block;font-family:var(--f-mono);font-size:12px;padding:2px 8px;border:1px solid var(--warn);color:var(--warn);border-radius:4px;letter-spacing:.06em}
+
+.thesis{margin-top:28px;display:grid;gap:14px}
+.thesis .big{font-family:var(--f-display);font-size:clamp(20px,2.8vw,25px);font-weight:600;line-height:1.45}
+.thesis .big em{font-style:normal;color:var(--c-exec)}
+.thesis .big strong{color:var(--accent)}
+
+nav.toc{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{font-size:14px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+nav.toc a:hover{border-color:var(--accent)}
+
+section{padding-block:48px 8px;display:grid;gap:18px}
+section > .head{display:grid;gap:6px}
+.step{font-family:var(--f-mono);font-size:13px;color:var(--accent);font-weight:500}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.say{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;display:grid;gap:6px}
+.say .q{font-weight:500}
+.say .en{color:var(--muted);font-size:14px}
+.note{border-left:3px solid var(--warn);background:var(--warn-soft);padding:12px 16px;border-radius:0 8px 8px 0;font-size:15px}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--sunk)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.time{font-family:var(--f-mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hl{color:var(--warn);font-weight:600}
+.pgroup{display:grid;gap:14px}
+.pg-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.pg-head .mono{font-size:12.5px}
+.pgroup .callouts{margin-top:4px}
+.pgroup .callout{background:var(--bg)}
+.pgroup .callout .n{font-size:19px}
+.stack-row.ref .lbl{font-weight:500;color:var(--muted)}
+.stack-row.ref .stack{height:22px}
+.stack-row.apptot{padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.stack-row.small{opacity:.55}
+.pgroup .stack-row{grid-template-columns:200px 1fr}
+@media (max-width:640px){.pgroup .stack-row{grid-template-columns:1fr;gap:4px}}
+
+/* legend + bars */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:2px;display:inline-block;vertical-align:-2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+/* Each activity = color + its own texture, so charts still separate when printed in black & white */
+.plan,.design,.data,.exec,.reg,.defect,.report{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.plan{background-color:var(--c-plan);background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 5px)}
+.design{background-color:var(--c-design);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 6px)}
+.data{background-color:var(--c-data);background-image:radial-gradient(rgba(0,0,0,.4) 1.1px,transparent 1.4px);background-size:5px 5px}
+.exec{background-color:var(--c-exec)}
+.reg{background-color:var(--c-reg)}
+.defect{background-color:var(--c-defect);background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.45) 0 1.5px,transparent 1.5px 6px),repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 1.5px,transparent 1.5px 6px)}
+.report{background-color:var(--c-report);background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 5px)}
+.stack i{text-shadow:0 0 3px rgba(0,0,0,.75)}
+.stack i.reg,.stack i.data{text-shadow:0 0 3px rgba(255,255,255,.9)}
+
+.cmp{display:grid;gap:14px}
+.cmp-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.cmp-row .lbl{font-size:14.5px;font-weight:500}
+.cmp-bars{display:grid;gap:4px;min-width:0}
+.bar-line{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.bar-line .b{height:12px;border-radius:2px}
+.bar-line .b.stated{background:transparent;border:1.5px dashed var(--muted)}
+.bar-line .v{color:var(--muted);white-space:nowrap}
+.bar-line .v b{color:var(--fg);font-weight:500}
+.axis{display:grid;grid-template-columns:150px 1fr;gap:12px;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.axis .ticks{display:flex;justify-content:space-between}
+
+.scale-track{min-width:0;border-left:1px solid var(--line);background:linear-gradient(90deg,transparent calc(33.333% - 1px),var(--line) 0 33.333%,transparent 0 calc(66.667% - 1px),var(--line) 0 66.667%,transparent 0 calc(100% - 1px),var(--line) 0)}
+.scale-track .stack{border-radius:0 4px 4px 0}
+.scale-axis{position:relative;height:14px;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.scale-axis span{position:absolute;transform:translateX(-50%)}
+.scale-axis span:first-child{transform:none}
+.scale-axis span:last-child{transform:translateX(-100%)}
+.axis-row{margin-bottom:-6px}
+.stack-list{display:grid;gap:14px}
+.stack-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.stack-row .lbl{font-weight:600;font-size:15px;line-height:1.3}
+.stack-row .lbl small b{color:var(--fg);font-weight:500}
+.stack-row .lbl small{display:block;font-family:var(--f-mono);font-weight:400;font-size:12px;color:var(--muted)}
+.stack{display:flex;height:34px;border-radius:4px;overflow:hidden;min-width:0;gap:1px;background:var(--surface)}
+.stack i{display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--f-mono);font-size:11.5px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.stack i.reg,.stack i.data{color:#1C2321}
+
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.callout{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px;align-content:start}
+.callout .n{font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.1}
+.callout p{font-size:14px;color:var(--muted)}
+.callout .act{font-family:var(--f-display);font-size:14px;font-weight:700;letter-spacing:.02em}
+.callout .md{font-family:var(--f-mono);font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:10px;align-content:start;min-width:0}
+.card h3{display:flex;align-items:center;gap:8px}
+.card h3 .pct{margin-left:auto;font-family:var(--f-mono);font-size:13px;color:var(--muted);font-weight:400}
+.card ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14.5px}
+.card .ts li{font-family:var(--f-mono);font-size:12.5px;line-height:1.55}
+
+.grp{display:grid;gap:10px}
+.grp-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.grp-row .gn{font-size:14.5px;font-weight:500}
+.grp-row .gv{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.grp-row .gv b{color:var(--fg);font-weight:500}
+.grp-row .gb{grid-column:1/-1;height:6px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.grp-row .gb span{display:block;height:100%}
+.grp-row.focus{background:var(--warn-soft);border-radius:6px;padding:6px 8px;margin-inline:-8px}
+.grp-row.focus .gn{color:var(--warn)}
+.grp-row.p80 .gv{background:var(--accent-soft);color:var(--accent);font-weight:600;padding:1px 7px;border-radius:5px;margin-right:-7px}
+.grp-row.p80 .gv b{color:var(--accent);font-weight:700}
+.p80-key{background:var(--accent-soft);color:var(--accent);font-weight:600;padding:0 6px;border-radius:4px}
+.nx{display:grid;gap:14px;border-color:var(--accent)}
+.nx-head{display:grid;gap:2px;text-align:center}
+.nx-head .act{font-family:var(--f-display);font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--accent)}
+.nx-head p{font-size:14px;color:var(--muted);margin:0}
+.nx-body{display:flex;flex-wrap:wrap;align-items:center;gap:20px 40px;justify-content:center}
+.nx-pie{--a:5.12%;--b:27.18%;--c:32.83%;--d:46.82%;--e:47.73%;width:200px;aspect-ratio:1;border-radius:50%;flex:none;display:grid;place-items:center;background:conic-gradient(var(--c-plan) 0 var(--a),var(--c-design) 0 var(--b),var(--c-data) 0 var(--c),var(--c-defect) 0 var(--d),var(--c-report) 0 var(--e),var(--sunk) 0 100%);box-shadow:inset 0 0 0 1px var(--line)}
+.nx-hole{width:58%;aspect-ratio:1;border-radius:50%;background:var(--surface);display:grid;place-content:center;text-align:center;box-shadow:0 0 0 1px var(--line)}
+.nx-n{font-family:var(--f-mono);font-size:28px;font-weight:700;line-height:1.1;color:var(--accent)}
+.nx-cap{font-size:12px;color:var(--muted)}
+.nx-legend{list-style:none;margin:0;padding:0;display:grid;gap:6px;flex:1;min-width:220px;max-width:360px;font-size:14.5px}
+.nx-legend li{display:flex;align-items:center;gap:8px}
+.nx-legend b{margin-left:auto;font-family:var(--f-mono);font-variant-numeric:tabular-nums;font-weight:500}
+.nx-legend .nx-sum{border-top:2px solid var(--fg);padding-top:6px;font-weight:700}
+.nx-legend .nx-sum b{font-weight:700;color:var(--accent)}
+.nx-legend .nx-muted{color:var(--muted)}
+.nx-exec{background:var(--sunk)!important;box-shadow:inset 0 0 0 1px var(--line)}
+.uc{display:grid;gap:10px}
+.uc-item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding-block:10px;border-top:1px solid var(--line)}
+.uc-item:first-of-type{border-top:0;padding-top:0}
+.uc-item .t{font-weight:500;font-size:15px}
+.uc-item .d{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.uc-item code{font-family:var(--f-mono);font-size:12.5px;background:var(--sunk);padding:1px 5px;border-radius:4px;color:var(--fg)}
+.tag{font-family:var(--f-mono);font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap;align-self:start;border:1px solid}
+.tag.qw{color:var(--accent);border-color:var(--accent)}
+.tag.tool{color:var(--c-data);border-color:var(--c-data)}
+.tag.inv{color:var(--c-defect);border-color:var(--c-defect)}
+
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.level{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.level .k{font-family:var(--f-mono);font-size:12px;color:var(--accent)}
+.level p{font-size:14px;color:var(--muted)}
+
+.template{border:1.5px dashed var(--line);border-radius:10px;padding:16px 18px;background:var(--surface);display:grid;gap:10px}
+.field{display:grid;grid-template-columns:170px 1fr;gap:10px;font-size:14.5px;padding-bottom:8px;border-bottom:1px dotted var(--line)}
+.field:last-child{border-bottom:0;padding-bottom:0}
+.field .k{font-weight:500}
+.field .v{color:var(--muted)}
+.field .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px 12px}
+.field .checks label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.field .checks input{width:16px;height:16px;margin:0;accent-color:var(--c-plan,currentColor);cursor:pointer}
+
+.matrix{display:grid;grid-template-columns:28px 1fr 1fr;grid-template-rows:1fr 1fr 24px;gap:8px;max-width:640px}
+.matrix .cell{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);display:grid;gap:4px;align-content:start;min-height:110px}
+.matrix .cell b{font-family:var(--f-display);font-size:16px}
+.matrix .cell p{font-size:13.5px;color:var(--muted)}
+.matrix .cell.win{border-color:var(--accent);background:var(--accent-soft)}
+.matrix .yl{grid-row:1/3;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:center}
+.matrix .xl{grid-column:2/4;font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:center}
+
+.pilot{display:grid;gap:8px}
+.pilot .who{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+
+ol.flow{margin:0;padding-left:20px;display:grid;gap:6px}
+.src{font-size:13px;color:var(--muted);display:grid;gap:4px}
+.src a{word-break:break-all}
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+
+/* activity flow: input -> work -> output, with AI assist points */
+.fstrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px}
+.fstrip .chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:500}
+.fstrip .ar{color:var(--muted);font-family:var(--f-mono)}
+.fstage{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fstage > .fh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--sunk)}
+.fstage > .fh .no{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.fstage > .fh h3{display:flex;align-items:center;gap:8px}
+.fstage > .fh .pct{margin-left:auto;font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.fstage > .fh .pct b{color:var(--fg);font-weight:500}
+.fbody{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:0}
+.fbody > div{padding:12px 16px;display:grid;gap:6px;align-content:start;min-width:0}
+.fbody > div + div{border-left:1px solid var(--line)}
+.fbody .k{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fbody ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:14px}
+.fai{border-top:1px dashed var(--accent);background:var(--accent-soft);padding:12px 16px;display:grid;gap:8px}
+.fai .k{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:500}
+.fai-row{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;font-size:14px}
+.fai-row .tag{justify-self:start}
+.fai .k.fai-more{margin-top:6px;padding-top:10px;border-top:1px dashed var(--accent)}
+.fhuman{border-top:1px solid var(--line);padding:10px 16px;font-size:14px;display:flex;gap:8px;align-items:baseline}
+.fhuman b{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);font-weight:500;white-space:nowrap}
+.fnext{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);padding:2px 0 2px 22px;position:relative}
+.fnext::before{content:"↓";position:absolute;left:6px;color:var(--accent)}
+.floop{border:1px dashed var(--c-defect);border-radius:10px;padding:12px 16px;font-size:14px;display:grid;gap:4px}
+@media (max-width:760px){
+  .fbody{grid-template-columns:1fr}
+  .fbody > div + div{border-left:0;border-top:1px solid var(--line)}
+}
+
+@media (max-width:640px){
+  .cmp-row,.stack-row,.axis{grid-template-columns:1fr}
+  .axis .pad{display:none}
+  .field{grid-template-columns:1fr;gap:2px}
+  .stack i{font-size:10px}
+}
+
+.co-note{margin:20px 0 -4px;font-size:13.5px}
+/* v3 additions */
+.topbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.theme-btn{margin-left:auto;font:inherit;font-size:13px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.ver{display:inline-block;font-family:var(--f-mono);font-size:12px;padding:2px 8px;border:1px solid var(--accent);color:var(--accent);border-radius:4px;letter-spacing:.06em}
+.agenda td.no{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+.agenda tr.brk td{color:var(--muted);background:var(--sunk)}
+.agenda tr.hl td:nth-child(3){font-weight:600}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vs .card.future{border-color:var(--accent);background:var(--accent-soft)}
+.vs .card ul{font-size:15px}
+.eq{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:stretch}
+.eq .op{align-self:center;font-family:var(--f-display);font-size:28px;color:var(--muted)}
+.eq .card h3{font-size:20px}
+.eq .card .sub{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.eq .card.co{border-color:var(--accent);background:var(--accent-soft)}
+.eq ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:14.5px}
+@media (max-width:760px){.vs,.eq{grid-template-columns:1fr}.eq .op{justify-self:center}}
+details.more{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details.more > summary{cursor:pointer;padding:12px 16px;font-family:var(--f-display);font-weight:600;list-style:none;display:flex;gap:8px;align-items:center}
+details.more > summary::-webkit-details-marker{display:none}
+details.more > summary::before{content:"▸";color:var(--accent);transition:transform .15s}
+details.more[open] > summary::before{transform:rotate(90deg)}
+details.more > .inner{padding:0 16px 16px;display:grid;gap:14px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.groups .g{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 14px;display:grid;gap:4px}
+.groups .g b{font-family:var(--f-display)}
+.groups .g span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.timer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.timer .t{font-family:var(--f-mono);font-size:32px;font-variant-numeric:tabular-nums;min-width:110px}
+.timer .t.over{color:var(--warn)}
+.timer button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:4px 12px;cursor:pointer}
+.timer button:hover,.copy:hover,.ws-tabs button:hover{border-color:var(--accent)}
+.timer .lbl{font-size:13.5px;color:var(--muted);margin-right:4px}
+/* workshop stepper */
+.ws-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.ws-tabs button{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.ws-tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.ws-tabs button small{font-family:var(--f-mono);font-size:11px;color:var(--warn)}
+.ws-tabs .tick{display:none;color:var(--accent);font-weight:700}
+.ws-tabs button.done .tick{display:inline}
+.ws-panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px}
+.ws-panel[hidden],.done-msg[hidden]{display:none}
+.ws-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ws-no{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:16px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.6)}
+.ws-no.data{color:#1C2321;text-shadow:none}
+.ws-tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.tchip{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--sunk)}
+.ws-goal{font-size:15px}
+.ws-goal b{font-family:var(--f-mono);font-size:12px;color:var(--accent);margin-right:6px;letter-spacing:.06em;text-transform:uppercase}
+.ws-flow{display:grid;grid-template-columns:minmax(0,.8fr) auto minmax(0,1.9fr) auto minmax(0,.8fr);gap:10px;align-items:start}
+.ws-plus{align-self:center;font-family:var(--f-display);font-size:24px;color:var(--muted)}
+.dl-bar{border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 18px;background:var(--surface);display:grid;gap:10px}
+.dl-bar .k{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.dl-list{display:flex;flex-wrap:wrap;gap:10px}
+.dl-btn{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);text-decoration:none;color:inherit;font-size:14px;min-height:44px}
+.dl-btn:hover,.dl-btn:focus-visible{border-color:currentColor}
+.dl-btn small{color:var(--muted)}
+.dl-group{display:grid;gap:8px}
+.dl-group+.dl-group{border-top:1px dashed var(--line);padding-top:12px}
+.dl-group .gh{font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.dl-group .gh small{font-weight:400;color:var(--muted)}
+.ws-box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:6px;align-content:start;min-width:0;background:var(--bg)}
+.ws-box .k,.ws-check .k{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.files{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px;word-break:break-word}
+.ws-box .mono,.ws-box .files{overflow-wrap:anywhere}
+.ws-prompt .ph{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.copy{margin-left:auto;font:inherit;font-size:13px;font-weight:500;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:999px;padding:4px 14px;cursor:pointer}
+:root[data-theme="dark"] .copy{color:#0b1412}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .copy{color:#0b1412}}
+.copy.ok{background:var(--accent-soft);color:var(--accent)}
+.ws-prompt pre{margin:0;max-height:360px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:"IBM Plex Mono","IBM Plex Sans Thai",ui-monospace,monospace;font-size:13px;line-height:1.6;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px}
+.ws-check{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:6px}
+.ws-check ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14.5px}
+.ws-check label{display:flex;gap:8px;align-items:baseline;cursor:pointer}
+.ws-check input{accent-color:var(--accent);width:16px;height:16px;flex:none;transform:translateY(2px)}
+.ws-check input:checked + span{color:var(--muted);text-decoration:line-through}
+.done-msg{color:var(--accent);font-weight:500;font-size:14px}
+.ws-nav{display:flex;justify-content:space-between;gap:8px}
+.ws-nav button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 14px;cursor:pointer}
+.ws-nav button:disabled{opacity:.4;cursor:default}
+@media (max-width:900px){.ws-flow{grid-template-columns:1fr}.ws-plus{justify-self:center;line-height:1}}
+.buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.bucket{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--surface);display:grid;gap:6px;align-content:start}
+.bucket .k{font-family:var(--f-mono);font-size:12px}
+.bucket.now{border-color:var(--accent);background:var(--accent-soft)}.bucket.now .k{color:var(--accent)}
+.bucket.wait .k{color:var(--c-data)}.bucket.need .k{color:var(--c-plan)}
+.bucket.human{border-color:var(--warn);background:var(--warn-soft)}.bucket.human .k{color:var(--warn)}
+.bucket p{font-size:14px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:14px;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+
+/* ===== Pastel light theme (always light) ===== */
+:root,:root[data-theme]{
+  --bg:#FBF9F6; --surface:#FFFFFF; --sunk:#F5F2EE; --fg:#2E3138; --muted:#6E727C; --line:#ECE6DF;
+  --accent:#3F8F7C; --accent-soft:#E4F4EE; --warn:#B8683F; --warn-soft:#FDEEE5;
+  --c-plan:#BFC9F5; --c-design:#A9E0D2; --c-data:#F8E3A3; --c-exec:#F5AE96; --c-reg:#FBDCCD; --c-defect:#D4C1EE; --c-report:#CBD6E1;
+  --t-plan:#4A5BB0; --t-design:#2E8574; --t-data:#9A7714; --t-exec:#B4573A; --t-reg:#C0785A; --t-defect:#7550A8; --t-report:#5D6E80;
+  color-scheme:light}
+body{background:linear-gradient(180deg,#FDFBF8 0,#F8F5F1 100%) fixed}
+.plan{background-image:repeating-linear-gradient(0deg,rgba(46,49,56,.13) 0 1.2px,transparent 1.2px 5px)}
+.design{background-image:repeating-linear-gradient(45deg,rgba(46,49,56,.13) 0 1.2px,transparent 1.2px 6px)}
+.data{background-image:radial-gradient(rgba(46,49,56,.22) 1px,transparent 1.3px);background-size:5px 5px}
+.defect{background-image:repeating-linear-gradient(-45deg,rgba(46,49,56,.12) 0 1.2px,transparent 1.2px 6px),repeating-linear-gradient(45deg,rgba(46,49,56,.12) 0 1.2px,transparent 1.2px 6px)}
+.report{background-image:repeating-linear-gradient(90deg,rgba(46,49,56,.13) 0 1.2px,transparent 1.2px 5px)}
+.sw{box-shadow:inset 0 0 0 1px rgba(46,49,56,.18)}
+.stack i,.stack i.reg,.stack i.data{color:#2E3138;text-shadow:0 0 3px rgba(255,255,255,.85)}
+.ws-no,.ws-no.data{color:#2E3138;text-shadow:none}
+/* readable text tones for pastel series colors */
+[style*="color:var(--c-plan)"]{color:var(--t-plan)!important}
+[style*="color:var(--c-design)"]{color:var(--t-design)!important}
+[style*="color:var(--c-data)"]{color:var(--t-data)!important}
+[style*="color:var(--c-exec)"]{color:var(--t-exec)!important}
+[style*="color:var(--c-reg)"]{color:var(--t-reg)!important}
+[style*="color:var(--c-defect)"]{color:var(--t-defect)!important}
+[style*="color:var(--c-report)"]{color:var(--t-report)!important}
+.tag.tool{color:var(--t-data);border-color:var(--c-data);background:#FEF8E6}
+.tag.inv{color:var(--t-defect);border-color:var(--c-defect);background:#F6F0FC}
+.tag.qw{background:var(--accent-soft);border-color:#A9D9C9}
+.thesis .big em{color:var(--t-exec)}
+.bucket.wait .k{color:var(--t-data)}.bucket.need .k{color:var(--t-plan)}
+.bucket.wait{background:#FFFBEF;border-color:var(--c-data)}.bucket.need{background:#F3F5FE;border-color:var(--c-plan)}
+.bucket.now{border-color:#A9D9C9}.bucket.human{border-color:#F3C9B3}
+.floop{border-color:var(--c-defect);background:#FAF6FE}
+.groups .g:nth-child(1){background:#F3F5FE}.groups .g:nth-child(2){background:#EEF9F5}.groups .g:nth-child(3){background:#FFFBEF}
+.groups .g:nth-child(4){background:#FEF2ED}.groups .g:nth-child(5){background:#F8F3FD}.groups .g:nth-child(6){background:#F3F6F9}
+.copy{background:#BFE6D9;border-color:#A2D6C5;color:#1F5C4E}
+.copy:hover{background:#ACDCCB}
+.ws-tabs button[aria-selected="true"]{box-shadow:inset 0 0 0 1px #A2D6C5}
+.say{border-left-color:#8CCBB6}
+.note{border-left-color:#F0B898}
+.panel[style*="border-color:var(--c-exec)"]{border-color:var(--c-exec)!important;background:#FFFAF7}
+.card,.panel,.ws-panel,.tbl,.callout{box-shadow:0 1px 2px rgba(46,49,56,.04),0 4px 14px rgba(46,49,56,.04)}
+th{background:#F7F3EE}
+
+/* discord prep */
+.dc-steps{list-style:none;margin:0;padding:0;display:grid;gap:14px;counter-reset:dc}
+.dc-steps>li{counter-increment:dc;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 20px;display:grid;grid-template-columns:36px 1fr;gap:6px 14px;align-items:start}
+.dc-steps>li::before{content:counter(dc);grid-row:span 3;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--surface);font-family:var(--f-mono);font-weight:600;display:grid;place-items:center}
+.dc-steps h3{font-size:18px}
+.dc-steps p{margin:0}
+.dc-steps code{font-family:var(--f-mono);font-size:14px;background:var(--sunk);padding:1px 6px;border-radius:4px}
+.dc-steps figure{margin:6px 0 0;display:grid;gap:6px}
+.dc-steps img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}
+.dc-steps figcaption{font-size:13.5px;color:var(--muted)}
+/* left section nav */
+.layout{display:grid;grid-template-columns:220px minmax(0,980px);gap:40px;max-width:1230px;margin:0 auto;align-items:start}
+.layout > .wrap{margin:0;max-width:980px}
+nav.side{position:sticky;top:24px;margin-top:48px;display:grid;gap:2px;max-height:calc(100vh - 48px);overflow:auto;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(46,49,56,.04),0 4px 14px rgba(46,49,56,.04)}
+.side-h{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 10px 8px}
+nav.side a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--fg);font-size:14.5px;line-height:1.35;padding:8px 10px;border-radius:9px;border:1px solid transparent;transition:background .15s,border-color .15s}
+nav.side a .n{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-family:var(--f-mono);font-size:12px;background:var(--sunk);color:var(--muted)}
+nav.side a:hover{background:var(--sunk)}
+nav.side a .l{display:grid;gap:1px;min-width:0}
+nav.side a .tm{font-family:var(--f-mono);font-size:11px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+nav.side a.active .tm{color:#3F8F7C}
+nav.side a.active{background:var(--accent-soft);border-color:#A9D9C9;color:#1F5C4E;font-weight:600}
+nav.side a.active .n{background:#BFE6D9;color:#1F5C4E}
+section{scroll-margin-top:16px}
+@media (max-width:1000px){
+  .layout{display:block}
+  nav.side{position:sticky;top:0;z-index:20;margin:0 -16px;max-height:none;border-radius:0;border-width:0 0 1px;display:flex;gap:6px;overflow-x:auto;padding:8px 16px;scrollbar-width:none;background:rgba(251,249,246,.94);backdrop-filter:blur(6px)}
+  nav.side::-webkit-scrollbar{display:none}
+  .side-h{display:none}
+  nav.side a{flex:none;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13.5px}
+  nav.side a .n,nav.side a .tm{display:none}
+  section{scroll-margin-top:64px}
+}
+.eq li.key{list-style:none;margin:6px 0 0 -18px;padding:8px 12px;border-radius:9px;background:var(--warn-soft);border:1px solid #F3C9B3;color:var(--t-exec)}
+.eq li.key b{font-weight:700}
+
+/* section frames: each section gets its own coloured outer border */
+section{--sec:var(--line)}
+section:not(#break){margin-top:28px;padding:28px 24px 24px;border:2px solid var(--sec);border-top-width:6px;border-radius:14px;background:color-mix(in srgb,var(--sec) 5%,var(--bg))}
+#agenda{--sec:var(--c-report)}
+#s1{--sec:var(--c-plan)}
+#s2{--sec:var(--c-design)}
+#s4{--sec:var(--c-data)}
+#discord{--sec:#5865F2}
+#s5{--sec:var(--c-exec)}
+#prompt-skill{--sec:var(--c-defect)}
+#s6{--sec:var(--accent)}
+#guardrails{--sec:var(--warn)}
+#cheatsheet{--sec:#4A5560}
+@media (max-width:640px){section:not(#break){padding:22px 14px 18px;border-radius:12px}}
+
+@media print{nav.side{display:none}.layout{display:block}}
+
+@media print{.theme-btn,.copy,.timer,.ws-tabs,.ws-nav,nav.toc{display:none}.ws-panel[hidden]{display:grid!important}details.more>.inner{display:grid}details.more{break-inside:avoid}}
+#prompt-skill figure{margin:0;display:grid;gap:6px}
+#prompt-skill figure img{width:100%;height:auto;cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:999;background:rgba(10,10,14,.9);display:none;align-items:center;justify-content:center;padding:24px;cursor:zoom-out}
+.lb.open{display:flex}
+.lb img{max-width:100%;max-height:100%;object-fit:contain;border-radius:8px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.lb button{position:absolute;top:14px;right:18px;font-size:28px;line-height:1;background:none;border:0;color:#fff;cursor:pointer;min-width:44px;min-height:44px}
+</style>
+</head>
+<body>
+<div class="layout">
+<nav class="side" id="sideNav" aria-label="สารบัญ"><p class="side-h">สารบัญ</p><a href="#agenda" data-sec="agenda"><span class="n">·</span><span class="l">Agenda</span></a><a href="#s1" data-sec="s1"><span class="n">1</span><span class="l">Future Way of Work<small class="tm">09:05–09:15 (10 นาที)</small></span></a><a href="#s2" data-sec="s2"><span class="n">2</span><span class="l">Test Activities &amp; Task<small class="tm">09:15–09:30 (15 นาที)</small></span></a><a href="#s4" data-sec="s4"><span class="n">3</span><span class="l">AI Co-Creator in QA<small class="tm">09:30–09:45 (15 นาที)</small></span></a><a href="#discord" data-sec="discord"><span class="n">4</span><span class="l">Discord Prep<small class="tm">09:45–10:05 (20 นาที)</small></span></a><a href="#s5" data-sec="s5"><span class="n">5</span><span class="l">Workshop<small class="tm">10:15–11:25 (70 นาที)</small></span></a><a href="#prompt-skill" data-sec="prompt-skill"><span class="n">6</span><span class="l">Prompt vs. Skill<small class="tm">11:25–11:35 (10 นาที)</small></span></a><a href="#s6" data-sec="s6"><span class="n">7</span><span class="l">Team Goal<small class="tm">11:35–11:45 (10 นาที)</small></span></a><a href="#guardrails" data-sec="guardrails"><span class="n">·</span><span class="l">Guardrails</span></a><a href="#cheatsheet" data-sec="cheatsheet"><span class="n">·</span><span class="l">Cheatsheet</span></a></nav>
+<div class="wrap">
+<header class="top">
+  <div class="topbar"><span class="ver">v3 · พ.ย. 2026</span><span class="eyebrow">Team Meeting &amp; Workshop · UAT</span>
+</div>
+  <h1>UAT × AI Co-Creator Playbook</h1>
+</header>
+
+<section id="agenda">
+  <div class="head"><span class="step">Run-time · ประมาณ 3 ชั่วโมง</span><h2>Today’s agenda</h2></div>
+  <div class="tbl"><table class="agenda">
+    <thead><tr><th>Start</th><th>End</th><th class="num">นาที</th><th>Topic</th><th>สิ่งที่ได้</th></tr></thead>
+    <tbody>
+      <tr><td class="time">09:05</td><td class="time">09:15</td><td class="num">10</td><td><a href="#s1">1. Future Way of Work: AI Co-Creator</a></td><td>มุมมองร่วม: คนกับ AI เก่งคนละด้าน</td></tr>
+      <tr><td class="time">09:15</td><td class="time">09:30</td><td class="num">15</td><td><a href="#s2">2. Our Test Activities and Task</a></td><td>เห็นตรงกันว่าเวลาทีมไปไหน</td></tr>
+      <tr><td class="time">09:30</td><td class="time">09:45</td><td class="num">15</td><td><a href="#s4">3. AI Co-Creator in QA</a></td><td>เห็น flow input → output ของ 6 activity</td></tr>
+      <tr><td class="time">09:45</td><td class="time">10:05</td><td class="num">20</td><td><a href="#discord">4. Discord Prep</a></td><td>เข้า PQA EXPERTs มีห้อง และเปิด thread คุยกับ @FAH ได้</td></tr>
+      <tr class="brk"><td class="time">10:05</td><td class="time">10:15</td><td class="num">10</td><td colspan="2">Break</td></tr>
+      <tr class="hl"><td class="time">10:15</td><td class="time">11:25</td><td class="num">70</td><td><a href="#s5">5. Workshop: Claude &amp; Fah</a></td><td>ลองทำเองทีละขั้นด้วย prompt ชุดเดียวกัน</td></tr>
+      <tr><td class="time">11:25</td><td class="time">11:35</td><td class="num">10</td><td><a href="#prompt-skill">6. Prompt vs. Skill</a></td><td>รู้ว่าเมื่อไหร่ใช้ prompt เมื่อไหร่ควรทำเป็น skill</td></tr>
+      <tr><td class="time">11:35</td><td class="time">11:45</td><td class="num">10</td><td><a href="#s6">7. Team Goal</a></td><td>แบ่ง task เป็น 4 กลุ่ม และเป้าหมายทีม · <a href="#homework">ฝากการบ้าน Brainstorm</a></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section id="s1">
+  <div class="head"><span class="step">09:05–09:15 (10 นาที)</span><h2>Future Way of Work: AI Co-Creator</h2>
+  <p class="col">Reimagine Work. Reinvent Roles. Redefine Our Future. · Technology AI มาเร็วและหลีกเลี่ยงไม่ได้ เราต้องปรับวิธีทำงาน คำถามคือ <b>จะนำมาใช้ร่วมกับการทำงานอย่างไรให้เกิดประโยชน์สูงสุด</b></p></div>
+  <div class="vs">
+    <div class="card"><p class="eyebrow">Before</p><h3>All tasks in human’s hands</h3><p class="muted" style="font-size:14.5px">คนทำทุกขั้นเอง ตั้งแต่อ่าน requirement จนถึงทำ report</p></div>
+    <div class="card future"><p class="eyebrow" style="color:var(--accent)">Future</p><h3>คนกำหนดทิศทาง · AI ลงมือทำ · คนรีวิวและตัดสินใจ</h3><p class="muted" style="font-size:14.5px">คนกำหนดเป้าหมายและนิยามความสำเร็จ AI ลงมือทำ คนรีวิวและตัดสินใจสุดท้าย</p></div>
+  </div>
+  <div class="eq">
+    <div class="card"><span class="sub">HUMAN · Define &amp; Decide</span><h3>Human</h3><ul>
+      <li>Business &amp; Domain Expert</li><li>Knowledge &amp; Know-how</li><li>User Experience</li><li>Exploratory testing</li><li>Negotiation, discussion, meeting</li><li>Sign-off</li><li class="key"><b>กำหนดเป้าหมาย · นิยามความสำเร็จ</b></li></ul></div>
+    <span class="op" aria-hidden="true">+</span>
+    <div class="card"><span class="sub">AI · Repetitive, Speed, Huge data</span><h3>AI</h3><ul>
+      <li>Summary requirement</li><li>Find requirement gaps</li><li>Draft TCM, TC</li><li>Check test coverage</li><li>Draft test plan</li><li>Draft defect report</li><li>Draft test result, daily report</li><li>Create automation script</li><li>Any repetitive tasks</li></ul></div>
+    <span class="op" aria-hidden="true">=</span>
+    <div class="card co"><span class="sub">AI CO-CREATOR · Human + AI</span><h3>Precise decision + Speed execution</h3><ul>
+      <li><b>New speed</b></li><li><b>New tools</b></li><li><b>New process</b></li></ul></div>
+  </div>
+</section>
+
+<section id="s2">
+  <div class="head"><span class="step">09:15–09:30 (15 นาที)</span><h2>Our Test Activities and Task</h2>
+  <p class="col">ข้อมูลจริงจาก UAT timesheet ม.ค.–มิ.ย. 2026 รวม 17,908 man-days ใน 6 activity</p></div>
+  <div class="panel" style="display:grid;gap:16px">
+    <div class="cmp">
+      <div class="cmp-row"><span class="lbl">1. Test Planning</span><div class="cmp-bars">
+        <div class="bar-line"><span class="b plan" style="width:calc(5.1/60*85%)"></span><span class="v"><b>5%</b></span></div></div></div>
+      <div class="cmp-row"><span class="lbl">2. Test Design</span><div class="cmp-bars">
+        <div class="bar-line"><span class="b design" style="width:calc(22.1/60*85%)"></span><span class="v"><b>22%</b></span></div></div></div>
+      <div class="cmp-row"><span class="lbl">3. Data Prep</span><div class="cmp-bars">
+        <div class="bar-line"><span class="b data" style="width:calc(5.7/60*85%)"></span><span class="v"><b>6%</b></span></div></div></div>
+      <div class="cmp-row"><span class="lbl">4. Execution</span><div class="cmp-bars">
+        <div class="bar-line"><span style="display:flex;gap:1px;width:calc(52.3/60*85%)"><span class="b exec" style="flex:39.9"></span><span class="b reg" style="flex:12.4"></span></span><span class="v"><b>52%</b></span></div>
+        <div class="bar-line" style="flex-wrap:wrap;gap:4px 14px"><span class="v"><i class="sw exec"></i> UAT <b>40%</b></span><span class="v"><i class="sw reg"></i> Regression <b>12%</b></span></div></div></div>
+      <div class="cmp-row"><span class="lbl">5. Defect Mgmt</span><div class="cmp-bars">
+        <div class="bar-line"><span class="b defect" style="width:calc(14/60*85%)"></span><span class="v"><b>14%</b></span></div></div></div>
+      <div class="cmp-row"><span class="lbl">6. Report</span><div class="cmp-bars">
+        <div class="bar-line"><span class="b report" style="width:calc(0.9/60*85%)"></span><span class="v"><b>1%</b></span></div></div></div>
+    </div>
+    <div class="legend"><span><i class="sw exec"></i>UAT Execution 40%</span><span><i class="sw reg"></i>Regression 12%</span></div>
+  </div>
+  <div class="callouts" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+    <div class="callout"><span class="act" style="color:var(--c-plan)">Test Planning</span><span class="n mono" style="color:var(--c-plan);font-size:34px">5%</span><p>Test Planning ส่วนใหญ่คือ meeting / sync (2.2%) และ grooming (1.0%)</p></div>
+    <div class="callout"><span class="act" style="color:var(--c-design)">Test Design</span><span class="n mono" style="color:var(--c-design);font-size:34px">22%</span><p>Test Design ส่วนใหญ่คือ "Create TC / Revise TC / Create TCM"</p></div>
+    <div class="callout"><span class="act" style="color:var(--c-exec)">UAT Execution</span><span class="n mono" style="color:var(--c-exec);font-size:34px">40%</span><p>UAT Execution (ไม่รวม Regression) ก้อนใหญ่ที่สุดของเวลาทั้งทีม</p></div>
+    <div class="callout"><span class="act" style="color:var(--c-reg)">Regression</span><span class="n mono" style="color:var(--c-reg);font-size:34px">12%</span><p>Regression อย่างเดียว เป็นตัวเลือกที่ดีที่สุดสำหรับ automation</p></div>
+    <div class="callout"><span class="act" style="color:var(--c-defect)">Defect Management</span><span class="n mono" style="color:var(--c-defect);font-size:34px">14%</span><p>Defect Management ครึ่งหนึ่ง (50%) คือ retest defect และ Clicx App เดียว 5.3%</p></div>
+    <div class="callout"><span class="act" style="color:var(--c-report)">Report</span><span class="n mono" style="color:var(--c-report);font-size:34px">1%</span><p>น้อยไม่ได้แปลว่าไม่เจ็บ "update daily report" แฝงอยู่ใน execution หลายร้อยแถว ตัวเลขจริงน่าจะสูงกว่านี้</p></div>
+  </div>
+  <h3>Test Activities by App</h3>
+  <div class="panel" style="display:grid;gap:16px">
+    <div><h3 style="margin:0 0 4px">Scale ให้แต่ละ App เต็ม 100</h3></div>
+    <div class="legend"><span><i class="sw plan"></i>Plan</span><span><i class="sw design"></i>Design</span><span><i class="sw data"></i>Data</span><span><i class="sw exec"></i>Execution</span><span><i class="sw reg"></i>Regression</span><span><i class="sw defect"></i>Defect</span><span><i class="sw report"></i>Report</span></div>
+    <div class="stack-list">
+      <div class="stack-row"><span class="lbl">ทั้งทีม<small><b>100%</b></small></span><div class="stack"><i class="plan" style="flex:5.1"></i><i class="design" style="flex:22.1">22</i><i class="data" style="flex:5.7"></i><i class="exec" style="flex:39.9">40</i><i class="reg" style="flex:12.4">12</i><i class="defect" style="flex:14.0">14</i><i class="report" style="flex:0.9"></i></div></div>
+      <div class="stack-row"><span class="lbl">NEXT<small><b>27%</b></small></span><div class="stack"><i class="plan" style="flex:5.6"></i><i class="design" style="flex:23.3">23</i><i class="data" style="flex:11.5">11</i><i class="exec" style="flex:33.5">33</i><i class="reg" style="flex:17.3">17</i><i class="defect" style="flex:8.1">8</i><i class="report" style="flex:0.8"></i></div></div>
+      <div class="stack-row"><span class="lbl">Digital Lending<small><b>17%</b></small></span><div class="stack"><i class="plan" style="flex:11.7">12</i><i class="design" style="flex:20.6">21</i><i class="data" style="flex:8.0">8</i><i class="exec" style="flex:34.8">35</i><i class="reg" style="flex:10.0">10</i><i class="defect" style="flex:14.0">14</i><i class="report" style="flex:0.9"></i></div></div>
+      <div class="stack-row"><span class="lbl">Paotang<small><b>17%</b></small></span><div class="stack"><i class="plan" style="flex:1.5"></i><i class="design" style="flex:22.9">23</i><i class="data" style="flex:1.7"></i><i class="exec" style="flex:48.4">48</i><i class="reg" style="flex:14.3">14</i><i class="defect" style="flex:10.6">11</i><i class="report" style="flex:0.5"></i></div></div>
+      <div class="stack-row"><span class="lbl">Clicx<small><b>14%</b></small></span><div class="stack"><i class="plan" style="flex:3.4"></i><i class="design" style="flex:9.3">9</i><i class="data" style="flex:1.5"></i><i class="exec" style="flex:41.3">41</i><i class="reg" style="flex:6.1">6</i><i class="defect" style="flex:37.1">37</i><i class="report" style="flex:1.3"></i></div></div>
+      <div class="stack-row"><span class="lbl">Digital Lotto<small><b>9%</b></small></span><div class="stack"><i class="plan" style="flex:2.4"></i><i class="design" style="flex:27.5">28</i><i class="data" style="flex:2.8"></i><i class="exec" style="flex:43.6">44</i><i class="reg" style="flex:16.3">16</i><i class="defect" style="flex:7.2">7</i><i class="report" style="flex:0.0"></i></div></div>
+      <div class="stack-row"><span class="lbl">Membership (Bank)<small><b>7%</b></small></span><div class="stack"><i class="plan" style="flex:5.8"></i><i class="design" style="flex:29.3">29</i><i class="data" style="flex:3.6"></i><i class="exec" style="flex:39.4">39</i><i class="reg" style="flex:8.9">9</i><i class="defect" style="flex:10.2">10</i><i class="report" style="flex:2.8"></i></div></div>
+      <div class="stack-row"><span class="lbl">Membership (Clicx)<small><b>5%</b></small></span><div class="stack"><i class="plan" style="flex:3.1"></i><i class="design" style="flex:33.0">33</i><i class="data" style="flex:0.7"></i><i class="exec" style="flex:47.0">47</i><i class="reg" style="flex:2.3"></i><i class="defect" style="flex:13.2">13</i><i class="report" style="flex:0.7"></i></div></div>
+      <div class="stack-row"><span class="lbl">Tung Ngern<small><b>3%</b></small></span><div class="stack"><i class="plan" style="flex:1.8"></i><i class="design" style="flex:23.2">23</i><i class="data" style="flex:3.0"></i><i class="exec" style="flex:51.5">52</i><i class="reg" style="flex:12.7">13</i><i class="defect" style="flex:6.8">7</i><i class="report" style="flex:1.0"></i></div></div>
+    </div>
+  </div>
+  <div class="panel" style="display:grid;gap:16px;margin-top:16px">
+    <div><h3 style="margin:0 0 4px">คิดสัดส่วน % ของทั้งทีม</h3></div>
+    <div class="legend"><span><i class="sw plan"></i>Plan</span><span><i class="sw design"></i>Design</span><span><i class="sw data"></i>Data</span><span><i class="sw exec"></i>Execution</span><span><i class="sw reg"></i>Regression</span><span><i class="sw defect"></i>Defect</span><span><i class="sw report"></i>Report</span></div>
+    <div class="stack-list scaled">
+      <div class="stack-row axis-row"><span></span><div class="scale-axis"><span style="left:0">0</span><span style="left:33.333%">10%</span><span style="left:66.667%">20%</span><span style="left:100%">30%</span></div></div>
+      <div class="stack-row"><span class="lbl">NEXT<small><b>27%</b></small></span><div class="scale-track"><div class="stack" style="width:90.7%"><i class="plan" style="flex:1.52">2</i><i class="design" style="flex:6.33">6</i><i class="data" style="flex:3.12">3</i><i class="exec" style="flex:9.10">9</i><i class="reg" style="flex:4.70">5</i><i class="defect" style="flex:2.20">2</i><i class="report" style="flex:0.22"></i></div></div></div>
+      <div class="stack-row"><span class="lbl">Digital Lending<small><b>17%</b></small></span><div class="scale-track"><div class="stack" style="width:57.9%"><i class="plan" style="flex:2.03">2</i><i class="design" style="flex:3.58">4</i><i class="data" style="flex:1.39"></i><i class="exec" style="flex:6.04">6</i><i class="reg" style="flex:1.74">2</i><i class="defect" style="flex:2.43">2</i><i class="report" style="flex:0.16"></i></div></div></div>
+      <div class="stack-row"><span class="lbl">Paotang<small><b>17%</b></small></span><div class="scale-track"><div class="stack" style="width:56.9%"><i class="plan" style="flex:0.26"></i><i class="design" style="flex:3.91">4</i><i class="data" style="flex:0.29"></i><i class="exec" style="flex:8.27">8</i><i class="reg" style="flex:2.44">2</i><i class="defect" style="flex:1.81">2</i><i class="report" style="flex:0.09"></i></div></div></div>
+      <div class="stack-row"><span class="lbl">Clicx<small><b>14%</b></small></span><div class="scale-track"><div class="stack" style="width:47.6%"><i class="plan" style="flex:0.49"></i><i class="design" style="flex:1.33"></i><i class="data" style="flex:0.21"></i><i class="exec" style="flex:5.90">6</i><i class="reg" style="flex:0.87"></i><i class="defect" style="flex:5.30">5</i><i class="report" style="flex:0.19"></i></div></div></div>
+      <div class="stack-row"><span class="lbl">Digital Lotto<small><b>9%</b></small></span><div class="scale-track"><div class="stack" style="width:31.2%"><i class="plan" style="flex:0.22"></i><i class="design" style="flex:2.58">3</i><i class="data" style="flex:0.26"></i><i class="exec" style="flex:4.08">4</i><i class="reg" style="flex:1.53">2</i><i class="defect" style="flex:0.67"></i><i class="report" style="flex:0.00"></i></div></div></div>
+      <div class="stack-row"><span class="lbl">Membership (Bank)<small><b>7%</b></small></span><div class="scale-track"><div class="stack" style="width:23.3%"><i class="plan" style="flex:0.41"></i><i class="design" style="flex:2.05">2</i><i class="data" style="flex:0.25"></i><i class="exec" style="flex:2.76">3</i><i class="reg" style="flex:0.62"></i><i class="defect" style="flex:0.71"></i><i class="report" style="flex:0.20"></i></div></div></div>
+      <div class="stack-row"><span class="lbl">Membership (Clicx)<small><b>5%</b></small></span><div class="scale-track"><div class="stack" style="width:16.4%"><i class="plan" style="flex:0.15"></i><i class="design" style="flex:1.62">2</i><i class="data" style="flex:0.03"></i><i class="exec" style="flex:2.31">2</i><i class="reg" style="flex:0.11"></i><i class="defect" style="flex:0.65"></i><i class="report" style="flex:0.03"></i></div></div></div>
+      <div class="stack-row"><span class="lbl">Tung Ngern<small><b>3%</b></small></span><div class="scale-track"><div class="stack" style="width:9.4%"><i class="plan" style="flex:0.05"></i><i class="design" style="flex:0.65"></i><i class="data" style="flex:0.08"></i><i class="exec" style="flex:1.45"></i><i class="reg" style="flex:0.36"></i><i class="defect" style="flex:0.19"></i><i class="report" style="flex:0.03"></i></div></div></div>
+    </div>
+  </div>
+ <div class="callouts">
+    <div class="callout"><span class="n" style="color:var(--c-data)">NEXT · Data 3.1%</span><p>เกินครึ่งของ Data ทั้งทีม (5.7%) ทั้งที่ App ใหญ่ 27% ของทีม · Regression 4.7% ก็มากสุดในทีม</p></div>
+    <div class="callout"><span class="n" style="color:var(--c-plan)">Digital Lending · Plan 2.0%</span><p>Plan มากสุดในทีม มากกว่า NEXT (1.5%) ที่ App ใหญ่กว่า คิดเป็นราว 2 ใน 5 ของ Plan ทั้งทีม (5.1%)</p></div>
+    <div class="callout"><span class="n" style="color:var(--c-exec)">Paotang · Exec 8.3%</span><p>Execution มากเป็นอันดับ 2 ใกล้ NEXT (9.1%) ทั้งที่ App เล็กกว่า (17% เทียบ 27%) · แต่ Plan + Data รวมกันแค่ 0.6%</p></div>
+    <div class="callout"><span class="n" style="color:var(--c-defect)">Clicx · Defect 5.3%</span><p>Defect มากสุดในทีม มากกว่า NEXT (2.2%) กับ Digital Lending (2.4%) รวมกัน ทั้งที่ App ใหญ่แค่ 14%</p></div>
+    <div class="callout"><span class="n" style="color:var(--c-exec)">Digital Lotto · Regression 1.5%</span><p>เกือบเท่า Digital Lending (1.7%) ที่ App ใหญ่กว่าเกือบ 2 เท่า (17% เทียบ 9%) · ส่วน Defect แค่ 0.7%</p></div>
+    <div class="callout"><span class="n" style="color:var(--c-design)">Membership (Bank) · Design 2.1%</span><p>มากกว่า Clicx (1.3%) ที่ App ใหญ่กว่า 2 เท่า (14% เทียบ 7%) · Plan 0.4% ก็มากกว่า Paotang (0.3%)</p></div>
+    <div class="callout"><span class="n" style="color:var(--c-design)">Membership (Clicx) · Design 1.6%</span><p>มากกว่า Clicx (1.3%) ทั้งที่ App เล็กกว่าเกือบ 3 เท่า (5% เทียบ 14%) · Regression แค่ 0.1%</p></div>
+    <div class="callout"><span class="n" style="color:var(--c-exec)">Tung Ngern · Exec 1.5%</span><p>App เล็กสุด (3% ของทีม) แต่ราวครึ่งหนึ่งเป็น Execution · Plan + Data รวมกันแค่ 0.1%</p></div>
+  </div>
+  <h3>Test Tasks ในแต่ละ Activity</h3>
+  <p class="col muted" style="font-size:14.5px"><span class="p80-key">ตัวเลขที่ไฮไลต์</span> คือกลุ่มงานหลักที่รวมกันได้ราว 80% ของ activity นั้น</p>
+  <div class="grid2">
+ <div class="card"><h3><i class="sw plan"></i>Test Planning<span class="pct">5%</span></h3><div class="grp">
+ <div class="grp-row p80"><span class="gn">Meeting / Daily</span><span class="gv"><b>2.2%</b></span><span class="gb"><span class="plan" style="width:42.9%"></span></span></div>
+ <div class="grp-row p80"><span class="gn">Grooming</span><span class="gv"><b>1.0%</b></span><span class="gb"><span class="plan" style="width:20%"></span></span></div>
+ <div class="grp-row p80"><span class="gn">Walkthrough US</span><span class="gv"><b>1.0%</b></span><span class="gb"><span class="plan" style="width:18.7%"></span></span></div>
+ <div class="grp-row"><span class="gn">Plan / Estimate / Scope</span><span class="gv"><b>0.3%</b></span><span class="gb"><span class="plan" style="width:4.8%"></span></span></div>
+ <div class="grp-row"><span class="gn">อื่น ๆ (review CR / flow)</span><span class="gv"><b>0.7%</b></span><span class="gb"><span class="plan" style="width:13.5%"></span></span></div>
+ </div></div>
+ <div class="card"><h3><i class="sw design"></i>Test Design<span class="pct">22%</span></h3><div class="grp">
+ <div class="grp-row p80"><span class="gn">สร้าง / เขียน TC, TCM</span><span class="gv"><b>14.6%</b></span><span class="gb"><span class="design" style="width:66.1%"></span></span></div>
+ <div class="grp-row p80"><span class="gn">Update TC ตาม feedback หรือ CR</span><span class="gv"><b>2.9%</b></span><span class="gb"><span class="design" style="width:13%"></span></span></div>
+ <div class="grp-row"><span class="gn">เตรียม TC Regression</span><span class="gv"><b>1.3%</b></span><span class="gb"><span class="design" style="width:5.8%"></span></span></div>
+ <div class="grp-row"><span class="gn">Walkthrough / BU review TCM-TC กับ PO/BU/BA</span><span class="gv"><b>0.7%</b></span><span class="gb"><span class="design" style="width:3.3%"></span></span></div>
+ <div class="grp-row"><span class="gn">Import TC เข้า Jira</span><span class="gv"><b>0.3%</b></span><span class="gb"><span class="design" style="width:1.4%"></span></span></div>
+ <div class="grp-row"><span class="gn">อื่น ๆ (Add TC)</span><span class="gv"><b>2.3%</b></span><span class="gb"><span class="design" style="width:10.4%"></span></span></div>
+ </div></div>
+ <div class="card"><h3><i class="sw data"></i>Data Prep<span class="pct">6%</span></h3><div class="grp">
+ <div class="grp-row p80"><span class="gn">เตรียม Test data / Test account</span><span class="gv"><b>4.4%</b></span><span class="gb"><span class="data" style="width:78.4%"></span></span></div>
+ <div class="grp-row"><span class="gn">Data สำหรับ Regression</span><span class="gv"><b>0.7%</b></span><span class="gb"><span class="data" style="width:12.9%"></span></span></div>
+ <div class="grp-row"><span class="gn">Mock / ขอ Data จากทีมอื่น</span><span class="gv"><b>0.3%</b></span><span class="gb"><span class="data" style="width:5%"></span></span></div>
+ <div class="grp-row"><span class="gn">Backdate / SQL / Config ข้อมูล</span><span class="gv"><b>0.2%</b></span><span class="gb"><span class="data" style="width:3.1%"></span></span></div>
+ </div></div>
+ <div class="card"><h3><i class="sw exec"></i>Execution<span class="pct">52%</span></h3><div class="grp">
+ <div class="grp-row p80"><span class="gn">Execute TC UAT</span><span class="gv"><b>35.3%</b></span><span class="gb"><span class="exec" style="width:67.5%"></span></span></div>
+ <div class="grp-row p80"><span class="gn">Execute Regression</span><span class="gv"><b>12.4%</b></span><span class="gb"><span class="reg" style="width:23.7%"></span></span></div>
+ <div class="grp-row"><span class="gn">Support / Standby / Walkthrough กับ Dev</span><span class="gv"><b>1.8%</b></span><span class="gb"><span class="exec" style="width:3.5%"></span></span></div>
+ <div class="grp-row"><span class="gn">PVT / Production verification</span><span class="gv"><b>0.8%</b></span><span class="gb"><span class="exec" style="width:1.5%"></span></span></div>
+ <div class="grp-row"><span class="gn">เก็บ Evidence / Update ผล</span><span class="gv"><b>0.7%</b></span><span class="gb"><span class="exec" style="width:1.4%"></span></span></div>
+ <div class="grp-row"><span class="gn">Exploratory / Figma-UI comparison</span><span class="gv"><b>0.4%</b></span><span class="gb"><span class="exec" style="width:0.7%"></span></span></div>
+ <div class="grp-row"><span class="gn">อื่น ๆ</span><span class="gv"><b>0.9%</b></span><span class="gb"><span class="exec" style="width:1.8%"></span></span></div>
+ </div></div>
+ <div class="card"><h3><i class="sw defect"></i>Defect Mgmt<span class="pct">14%</span></h3><div class="grp">
+ <div class="grp-row p80"><span class="gn">Retest defect</span><span class="gv"><b>7.0%</b></span><span class="gb"><span class="defect" style="width:50%"></span></span></div>
+ <div class="grp-row p80"><span class="gn">Log / Raise defect บน Jira</span><span class="gv"><b>3.6%</b></span><span class="gb"><span class="defect" style="width:25.8%"></span></span></div>
+ <div class="grp-row"><span class="gn">Prod issue / Incident</span><span class="gv"><b>1.0%</b></span><span class="gb"><span class="defect" style="width:7.2%"></span></span></div>
+ <div class="grp-row"><span class="gn">Follow up / Triage / Clarify</span><span class="gv"><b>0.8%</b></span><span class="gb"><span class="defect" style="width:5.9%"></span></span></div>
+ <div class="grp-row"><span class="gn">Support &amp; รอ fix</span><span class="gv"><b>0.8%</b></span><span class="gb"><span class="defect" style="width:5.5%"></span></span></div>
+ <div class="grp-row"><span class="gn">อื่น ๆ</span><span class="gv"><b>0.8%</b></span><span class="gb"><span class="defect" style="width:5.6%"></span></span></div>
+ </div></div>
+ <div class="card"><h3><i class="sw report"></i>Report<span class="pct">1%</span></h3><div class="grp">
+ <div class="grp-row p80"><span class="gn">Daily report / Progress</span><span class="gv"><b>0.5%</b></span><span class="gb"><span class="report" style="width:59.4%"></span></span></div>
+ <div class="grp-row p80"><span class="gn">Sign-off / Summary / Close</span><span class="gv"><b>0.1%</b></span><span class="gb"><span class="report" style="width:15.5%"></span></span></div>
+ <div class="grp-row"><span class="gn">Review test result / Evidence</span><span class="gv"><b>0.1%</b></span><span class="gb"><span class="report" style="width:13.8%"></span></span></div>
+ <div class="grp-row"><span class="gn">Coverage matrix / Dashboard</span><span class="gv"><b>&lt;0.1%</b></span><span class="gb"><span class="report" style="width:4.8%"></span></span></div>
+ <div class="grp-row"><span class="gn">อื่น ๆ</span><span class="gv"><b>0.1%</b></span><span class="gb"><span class="report" style="width:6.5%"></span></span></div>
+ </div></div>
+ </div>
+
+  <div class="panel nx">
+    <div class="nx-head">
+      <span class="act">Planning + Design + Data Prep + Defect Mgmt + Report  = ~48%</span>
+    </div>
+    <div class="nx-body">
+      <div class="nx-pie" role="img" aria-label="5 activities นอก Execution รวม 48% ของเวลาทีม, Execution 52%"><div class="nx-hole"><span class="nx-n">48%</span><span class="nx-cap">5 activities</span></div></div>
+      <ul class="nx-legend">
+        <li><i class="sw plan"></i>Test Planning<b>5%</b></li>
+        <li><i class="sw design"></i>Test Design<b>22%</b></li>
+        <li><i class="sw data"></i>Data Prep<b>6%</b></li>
+        <li><i class="sw defect"></i>Defect Mgmt<b>14%</b></li>
+        <li><i class="sw report"></i>Report<b>1%</b></li>
+        <li class="nx-sum">รวม 5 activities<b>48%</b></li>
+        <li class="nx-muted"><i class="sw nx-exec"></i>Execution (ไม่นับรวม)<b>52%</b></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="s4">
+  <div class="head"><span class="step">09:30–09:45 (15 นาที)</span><h2>AI Co-Creator in QA</h2>
+  <p class="col">output ของแต่ละขั้นคือ input ของขั้นถัดไป</p></div>
+  <h3 style="font-size:18px">แบ่งงานระหว่างคนกับ AI</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Activity</th><th>AI ช่วยได้</th><th>คนทำร่วมกับ AI</th><th>คนยังต้องทำ</th></tr></thead>
+    <tbody>
+      <tr><td><i class="sw plan"></i> <b>1 Planning</b></td><td>สรุป requirement · หา gap และคำถาม</td><td>ร่าง plan (scope, effort, timeline)</td><td>ตกลง scope และ priority กับ PO/BU</td></tr>
+      <tr><td><i class="sw design"></i> <b>2 Design</b></td><td>ร่าง TC · เทียบ CR กับ TC เดิม</td><td>เช็กและรีวิว coverage</td><td>Walkthrough, sign-off</td></tr>
+      <tr><td><i class="sw data"></i> <b>3 Data Prep</b></td><td>แตก data ต่อ TC</td><td>วางแผน test account</td><td>ยืนยัน data · ห้ามใช้ข้อมูลลูกค้า</td></tr>
+      <tr><td><i class="sw exec"></i> <b>4 Execution</b></td><td>Run sheet · Maestro script</td><td>ร่าง actual result</td><td>กดเทสบนเครื่องจริง · ตัดสินผล</td></tr>
+      <tr><td><i class="sw defect"></i> <b>5 Defect</b></td><td>หา duplicate · ทำ retest checklist</td><td>ร่าง defect</td><td>ยืนยัน severity, retest, close</td></tr>
+      <tr><td><i class="sw report"></i> <b>6 Report</b></td><td>รวบรวมตัวเลขจาก Zephyr / Jira</td><td>ร่าง report จากตัวเลขจริง</td><td>ตัดสิน Go / No-go, sign-off</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 style="font-size:18px">Input / Output ของแต่ละ Activity</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Activity</th><th>Input</th><th>Output</th></tr></thead>
+    <tbody>
+      <tr><td><i class="sw plan"></i> <b>1 Planning</b></td><td>Powerpoint Business Requirement, plan, scope</td><td>Test plan (scope, effort, timeline), gap list</td></tr>
+      <tr><td><i class="sw design"></i> <b>2 Design</b></td><td><b>Test plan + gap list</b>, Requirement, Figma, AC</td><td>TC / TCM (BU review แล้ว, มี Priority, Regression set), data requirement</td></tr>
+      <tr><td><i class="sw data"></i> <b>3 Data Prep</b></td><td><b>TC / TCM + data requirement</b></td><td>Data sheet ที่ map กับ TC, test account</td></tr>
+      <tr><td><i class="sw exec"></i> <b>4 Execution</b></td><td><b>TC + data sheet + test account</b>, build บน UAT</td><td>ผล Pass / Fail ใน Zephyr, evidence</td></tr>
+      <tr><td><i class="sw defect"></i> <b>5 Defect</b></td><td><b>ผล Fail + evidence</b></td><td>Defect ใน Jira, ผล retest (อัปเดตกลับใน Zephyr)</td></tr>
+      <tr><td><i class="sw report"></i> <b>6 Report</b></td><td><b>ผล execution (Zephyr) + defect status (Jira)</b></td><td>Daily report, UAT summary / sign-off</td></tr>
+    </tbody>
+  </table></div>
+
+</section>
+
+<section id="discord">
+  <div class="head"><span class="step">09:45–10:05 (20 นาที)</span><h2>Discord Prep</h2></div>
+  <ol class="dc-steps">
+    <li><h3>Join PQA EXPERTs</h3>
+      <p>เข้า Discord server ผ่านลิงก์ <a href="https://discord.gg/nGdS2eJQy" target="_blank" rel="noopener">discord.gg/nGdS2eJQy</a></p>
+      <figure><img src="files/discord/01-pqa-experts-server.png" alt="การ์ด server PQA EXPERTs บน Discord" width="650" height="510" loading="lazy" style="max-width:360px"><figcaption>เมื่อ join สำเร็จจะเห็น server PQA EXPERTs ในแถบซ้าย</figcaption></figure></li>
+    <li><h3>DM พี่ป้อง เพื่อกำหนดห้อง</h3>
+      <p>ส่ง DM หา <code>@Kidsanarag</code> แจ้งชื่อทีม/กลุ่ม เพื่อให้พี่ป้องกำหนดห้อง (channel) ที่จะใช้ทำงาน</p></li>
+    <li><h3>สร้าง Thread ใหม่</h3>
+      <p>เข้าห้องของทีม กดไอคอน <b>Threads</b> (รูป #) ที่แถบบนของห้อง → <b>Create</b> → ตั้ง <b>Thread Name</b> ให้สื่อถึงงาน เช่น <code>POC TC</code> หรือเลข story · 1 งาน = 1 thread เพื่อให้ context ไม่ปนกัน</p>
+      <figure><img src="files/discord/02-new-thread.webp" alt="หน้าต่าง New Thread ใน Discord มีช่อง Thread Name และ Private Thread" width="2000" height="1603" loading="lazy"><figcaption>แผง New Thread ด้านขวา: ใส่ชื่อ thread แล้วพิมพ์ข้อความแรกเพื่อสร้าง · ติ๊ก Private Thread ถ้าไม่อยากให้คนอื่นเห็น</figcaption></figure></li>
+    <li><h3>Tag @FAH แล้วเริ่มคุยกับ Agent</h3>
+      <p>ใน thread พิมพ์ <code>@FAH</code> ตามด้วย prompt (copy จาก Workshop ด้านล่างได้เลย) แนบไฟล์ input แล้วส่ง · Agent จะตอบกลับใน thread เดียวกัน คุยต่อได้โดย tag <code>@FAH</code> ทุกครั้ง</p>
+      <figure><img src="files/discord/03-tag-fah.webp" alt="Thread POC TC ที่ tag @FAH พร้อม prompt ร่าง Test Plan" width="2000" height="1603" loading="lazy"></figure></li>
+  </ol>
+</section>
+
+<section id="break" style="padding-block:32px 0"><div class="panel" style="text-align:center"><p class="eyebrow">10:05–10:15 (10 นาที)</p><h2>⏰ Break 10 นาที</h2></div></section>
+
+<section id="s5">
+  <div class="head"><span class="step">10:15–11:25 (70 นาที) · ลองเล่นได้เลย</span><h2>Workshop: Claude &amp; Fah</h2>
+  <p class="col">ทำทีละขั้น: <b>ดาวน์โหลด Input</b> → <b>Copy prompt</b> ไปวางใน Claude หรือ Fah พร้อมแนบไฟล์ → ได้ <b>Output</b> → <b>คนตรวจ</b> ตาม success criteria แล้วติ๊กให้ครบ (ระบบจำไว้ในเบราว์เซอร์ของคุณ) · ทุกไฟล์เป็น mock</p></div>
+  <div class="ws-tabs" role="tablist" aria-label="ขั้นของ workshop"><button role="tab" type="button" id="t-ws1" aria-controls="ws1" aria-selected="true"><i class="sw plan"></i><b>1</b> Test Planning<span class="tick" aria-hidden="true">✓</span></button><button role="tab" type="button" id="t-ws2" aria-controls="ws2" aria-selected="false"><i class="sw design"></i><b>2.1</b> Test Design<span class="tick" aria-hidden="true">✓</span></button><button role="tab" type="button" id="t-ws2r" aria-controls="ws2r" aria-selected="false"><i class="sw design"></i><b>✋</b> Coverage Check <small>HITL</small><span class="tick" aria-hidden="true">✓</span></button><button role="tab" type="button" id="t-ws3" aria-controls="ws3" aria-selected="false"><i class="sw design"></i><b>2.2</b> Test Design <small>+CR</small><span class="tick" aria-hidden="true">✓</span></button><button role="tab" type="button" id="t-ws3r" aria-controls="ws3r" aria-selected="false"><i class="sw design"></i><b>✋</b> CR Coverage Check <small>HITL</small><span class="tick" aria-hidden="true">✓</span></button><button role="tab" type="button" id="t-ws4" aria-controls="ws4" aria-selected="false"><i class="sw data"></i><b>3</b> Data Prep<span class="tick" aria-hidden="true">✓</span></button><button role="tab" type="button" id="t-ws5a" aria-controls="ws5a" aria-selected="false"><i class="sw exec"></i><b>4</b> Execution <small>Adhoc</small><span class="tick" aria-hidden="true">✓</span></button><button role="tab" type="button" id="t-ws5" aria-controls="ws5" aria-selected="false"><i class="sw exec"></i><b>4</b> Test Execution<span class="tick" aria-hidden="true">✓</span></button><button role="tab" type="button" id="t-ws6" aria-controls="ws6" aria-selected="false"><i class="sw defect"></i><b>5</b> Defect Management<span class="tick" aria-hidden="true">✓</span></button><button role="tab" type="button" id="t-ws7" aria-controls="ws7" aria-selected="false"><i class="sw report"></i><b>6</b> Report<span class="tick" aria-hidden="true">✓</span></button></div>
+  <div class="ws-panel" role="tabpanel" id="ws1" aria-labelledby="t-ws1">
+  <div class="ws-head"><span class="ws-no plan">1</span><div><p class="eyebrow">Workshop 1 · Planning</p><h3>Test Planning</h3></div><div class="ws-tools"><span class="tchip">Claude</span><span class="tchip">Fah</span></div></div>
+  <p class="ws-goal"><b>Goal</b> ต้องการ UAT Effort Estimation และ จำนวน TC คร่าวๆ</p>
+  <div class="ws-flow">
+    <div class="ws-box"><span class="k">1 · Input</span><ul class="files"><li><a href="files/inputs/01-requirement-v1.md" download>01-requirement-v1.md</a> <span class="muted">· Requirement v1 (mock)</span></li></ul><p class="muted" style="font-size:14px"><b>Scope:</b> iOS + Android · TH only · UAT 10 วัน · Regression 5 วัน</p></div>
+    <div class="ws-plus" aria-hidden="true">+</div>
+    <div class="ws-box ws-prompt"><div class="ph"><span class="k">2 · Prompt</span><span class="muted" style="font-size:12.5px">AI รับบท UAT Test Lead</span>
+      <button class="copy" type="button" data-target="p-ws1" aria-label="Copy prompt ขั้น 1">Copy prompt</button></div>
+      <pre id="p-ws1" tabindex="0">คุณเป็น UAT Test Lead ของทีมทดสอบ mobile banking app
+ช่วยร่าง Test Plan จาก requirement ที่แนบ เขียนภาษาไทย ใช้ศัพท์ testing ภาษาอังกฤษได้
+
+หัวข้อที่ต้องมี:
+Scope (in/out), Test approach, Test level, platform, Environment, test data,
+Entry/Exit criteria, Risks,จำนวน TC ต่อ 1 platform, 
+จำนวน TC ทั้งหมด จาก Platform x Language แล้วค่อยหา Effort (MD) ตาม Velocity ของทีม
+
+ข้อมูลทีม:
+- ทดสอบทั้ง iOS และ Android · TH only
+- UAT 10 วัน · Regression 5 วัน
+- Velocity, productivity ของทีม: execute ~20 run/คน/วัน
+- เขียน TC + review โดยให้ AI ช่วยเขียน คนจะเหลือแค่งาน Review TC
+
+ข้อกำหนด:
+- ห้ามใช้ Skill อื่นนอกเหลือจากข้อกำหนดนี้
+- จำนวนวันที่ทำ TC Prep ไม่ได้อยู่ในช่วงการทดสอบ UAT
+- ใช้ข้อมูลจาก requirement ที่แนบเท่านั้น ห้ามเดา business rule เพิ่ม
+- ถ้าข้อมูลไม่พอ ให้เขียนเป็น assumption หรือ open question แยกไว้ ไม่ต้องเติมเอง
+- เลือก TC ที่จะเป็น Smoke test ก่อนเริ่ม execute แต่ละ feature
+- เลือก TC ที่จะเป็น Regression Test ตามระยะเวลาที่กำหนดและตาม Risk Level
+- Buffer for Defect Rate = 15%
+- ยังไม่มี TC ให้ประมาณจำนวน TC จาก requirement: นับ rule ที่ตรวจได้ แยกตามกลุ่ม
+  คูณ factor (TC ต่อ rule) พร้อมเหตุผลของ factor แล้วบวก buffer สำหรับ CR/gap
+- Effort ให้แสดงวิธีคิด (จำนวน TC × platform ÷ productivity) เพื่อให้คนตรวจตัวเลขได้
+- ระบุเงื่อนไขที่ต้อง re-estimate
+- ถ้าไม่ได้ระบุข้อมูลทีมเพียงพอต่อการคำนวณให้ถามให้ชัดเจน
+- เพิ่มหลักการให้ค่า Factor (TC/rule)
+- pending question ขอให้เป็นภาษาไทย
+
+
+ทำเป็นไฟล์ Excel
+
+ตั้งชื่อไฟล์ output:
+- MOCK-101_01_TestPlan_yyyymmddhhmm.xlsx
+  (yyyymmddhhmm = วันเวลาที่สร้างไฟล์ เวลาไทย เช่น 202612141530 · งานจริงเปลี่ยน MOCK-101 เป็น Story ID)</pre></div>
+    <div class="ws-plus" aria-hidden="true">=</div>
+    <div class="ws-box"><span class="k">3 · Output</span><p class="mono" style="font-size:13.5px">MOCK-101_<wbr>01_<wbr>TestPlan_<wbr>yyyymmddhhmm.xlsx</p>
+      <span class="k" style="margin-top:6px">ตัวอย่างผลลัพธ์ (mock)</span><ul class="files"><li><a href="files/examples/MOCK-101_01_TestPlan_202611290712.xlsx" download>MOCK-101_<wbr>01_<wbr>TestPlan_<wbr>202611290712.xlsx</a></li></ul></div>
+  </div>
+  
+  <div class="ws-check"><span class="k">4 · คนตรวจ · Success criteria</span><ul><li><label><input type="checkbox" data-k="ws1-0"> <span>ครบ 7 หัวข้อ (Scope, Approach, Level &amp; platform, Env &amp; data, Entry/Exit, Risks, Effort + Schedule)</span></label></li><li><label><input type="checkbox" data-k="ws1-1"> <span>ไม่เดา rule: มี Assumption และ Open Question แยกไว้</span></label></li><li><label><input type="checkbox" data-k="ws1-2"> <span>Effort แสดงสูตร และคนตรวจตัวเลขได้</span></label></li></ul><p class="done-msg" hidden>ครบทุกข้อแล้ว ไปขั้นถัดไปได้เลย</p></div>
+</div>
+<div class="ws-panel" role="tabpanel" id="ws2" aria-labelledby="t-ws2" hidden>
+  <div class="ws-head"><span class="ws-no design">2.1</span><div><p class="eyebrow">Workshop 2.1 · Design</p><h3>Test Design (Original scope)</h3></div><div class="ws-tools"><span class="tchip">Claude</span><span class="tchip">Fah</span></div></div>
+  <p class="ws-goal"><b>Goal</b> สร้าง TCM + Test Case จาก requirement </p>
+  <div class="ws-flow">
+    <div class="ws-box"><span class="k">1 · Input</span><ul class="files"><li><a href="files/inputs/01-requirement-v1.md" download>01-requirement-v1.md</a> <span class="muted">· Requirement v1 (mock)</span></li></ul></div>
+    <div class="ws-plus" aria-hidden="true">+</div>
+    <div class="ws-box ws-prompt"><div class="ph"><span class="k">2 · Prompt</span><span class="muted" style="font-size:12.5px"></span>
+      <button class="copy" type="button" data-target="p-ws2" aria-label="Copy prompt ขั้น 2.1">Copy prompt</button></div>
+      <pre id="p-ws2" tabindex="0">คุณเป็น UAT tester ของ mobile banking app
+
+ข้อกำหนด:
+- ห้ามใช้ Skill อื่น · ใช้เฉพาะ requirement ที่แนบ ห้ามเดา rule ข้อมูลไม่พอให้ตั้ง open question
+- ลำดับงาน: BR → TCM → TC · TC ทุกข้อต้องมาจากแถว TCM ห้ามคิด TC ใหม่ในชีต TC_
+- คำถามเป็นภาษาไทย ยกตัวเลขทุกข้อที่เกี่ยวกับเงิน ห้ามตอบแทน PO
+
+1. BR_Coverage (ชีตเดียว): แตก requirement ทุก bullet เป็น BR-01.. (1 ประโยค = 1 BR) แบ่งตาม feature
+   คอลัมน์: BR ID, Rule, คอลัมน์ TCM ที่คุม, TC ที่ cover, จำนวน TC (สูตร)
+
+2. OpenQuestions: ID, Ref, คำถาม, ถามใคร, กระทบ TC, ความรุนแรง H/M/L, สถานะ (รวม conflict)
+   OutOfScope: รายการ, เหตุผล, Ref BR
+   คิดให้ครอบคลุม: ทศนิยม 2 ตำแหน่ง, boundary, กดซ้ำ/back/timeout, ยอดเมื่อจ่ายไม่สำเร็จ, ข้อความกล่อง/popup
+
+3. TCM_&lt;Feature&gt; (1 ชีตต่อหน้าจอ/feature, 1 แถว = 1 TC)
+   - กลุ่มเงื่อนไขมาจาก BR เช่น
+	สถานะคูปอง เช่น S,P
+	Coupon แบ่งเป็น ใช้ได้, ใช้ไม่ได้ กลุ่มที่ใช้ได้ แยกย่อยเป็น value ตาม EP, boundary ของ BR เช่น "พิเศษ&gt;0 ทั่วไทย=0", "= 50%"
+   - header x ชั้น: กลุ่ม (merge ครอบค่าของกลุ่มพอดี, สีพาสเทลต่างกัน) / ค่า
+     ซ้าย: isTBC, Test Scene, Test Case No, Test Case Description, Pre step, Pos/Neg
+     autofilter
+   - ในแต่ละ TC เติม x ช่องที่ตรงกับ เงื่อนไข
+     ID: TC_running เช่น TC_001
+     isTBC = Y เมื่อ expected ยังรอ confirmation
+
+4. TC_&lt;Feature&gt; (1 ชีตต่อ TCM) แถวต่อแถวกับ TCM: จำนวน ลำดับ ID ตรงกัน 100%
+   - 5 คอลัมน์แรก (isTBC ถึง Description) = สูตรอ้างแถวเดียวกันใน TCM เช่น =TCM_&lt;Feature&gt;!A6
+   - เพิ่ม/ตัด TC แก้ใน TCM ก่อน 
+   คอลัมน์: 5 คอลัมน์ข้างต้น, BR Ref, Pre step, Test Data, Test Steps, Expected Result, Pos/Neg, Priority, Smoke, Regression, Result iOS, Result Android, Tester, Exec date, Defect ID, Note
+   - Expected = verbatim จาก requirement + ตัวเลขที่คำนวณจริง ครบทุกค่าที่มี x
+   - Priority: เงิน High, รูปแบบตัวเลข Medium · Smoke = TC แรกของ feature · Regression ตาม risk
+
+5. Summary: สูตรชี้ไปชีต TC_ — TC ทั้งหมด, isTBC, Pos, Neg, Smoke, Regression, Pass/Fail ต่อ platform
+
+ตรวจก่อนส่ง: แถว TC_ = TCM, TC No ตรงทุกแถว, ทุก BR มี ≥1 TC, จัดคอลัมภ์แต่ละชีทให้ดี
+
+ลำดับชีต: Summary, TCM_&lt;Feature&gt;, TC_&lt;Feature&gt;, BR_Coverage, OpenQuestions, OutOfScope (ชื่อ ≤31 ตัว)
+
+ชื่อไฟล์: &lt;Story ID&gt;_02_TestDesign_yyyymmddhhmm.xlsx</pre></div>
+    <div class="ws-plus" aria-hidden="true">=</div>
+    <div class="ws-box"><span class="k">3 · Output</span><p class="mono" style="font-size:13.5px">MOCK-101_<wbr>02_<wbr>TestDesign_<wbr>yyyymmddhhmm.xlsx</p>
+      <span class="k" style="margin-top:6px">ตัวอย่างผลลัพธ์ (mock)</span><ul class="files"><li><a href="files/examples/MOCK-101_02_TestDesign_202611290712.xlsx" download>MOCK-101_<wbr>02_<wbr>TestDesign_<wbr>202611290712.xlsx</a></li></ul></div>
+  </div>
+  
+  <div class="ws-check"><span class="k">4 · คนตรวจ · Success criteria</span><ul><li><label><input type="checkbox" data-k="ws2-0"> <span>ทุก business rule มี TC ครอบคลุมอย่างน้อย 1 TC</span></label></li><li><label><input type="checkbox" data-k="ws2-1"> <span>มีทั้ง Positive และ Negative</span></label></li><li><label><input type="checkbox" data-k="ws2-2"> <span>มีรายการ rule → TC ID ให้เช็กว่าครบ</span></label></li></ul><p class="done-msg" hidden>ครบทุกข้อแล้ว ไปขั้นถัดไปได้เลย</p></div>
+</div>
+<div class="ws-panel" role="tabpanel" id="ws2r" aria-labelledby="t-ws2r" hidden>
+  <div class="ws-head"><span class="ws-no design" style="font-size:13px">HITL</span><div><p class="eyebrow">Workshop 2.1 → 2.2 · Human in the loop</p><h3>Coverage Check ก่อนไปขั้น 2.2</h3></div><div class="ws-tools"><span class="tchip">Claude</span><span class="tchip">Fah</span></div></div>
+  <p class="ws-goal"><b>Goal</b> ให้ AI อีกรอบทำหน้าที่ reviewer เทียบ Output 2.1 กับ Requirement ตั้งต้นทีละข้อ แล้ว<b style="font-family:inherit;font-size:inherit;text-transform:none;letter-spacing:0;color:inherit;margin:0">คนเป็นคนตัดสิน</b></p>
+  <div class="ws-flow">
+    <div class="ws-box"><span class="k">1 · Input</span><ul class="files"><li><a href="files/inputs/01-requirement-v1.md" download>01-requirement-v1.md</a> <span class="muted">· Requirement ตั้งต้น (mock)</span></li><li><span class="mono">MOCK-101_<wbr>02_<wbr>TestDesign_<wbr>yyyymmddhhmm.xlsx</span> <span class="muted">· = Output ที่ได้จากขั้น 2.1</span></li></ul><p class="muted" style="font-size:14px">แนะนำให้เปิด <b>แชทใหม่</b> เพื่อให้ AI ตรวจแบบคนนอก ไม่ใช่ตรวจงานที่ตัวเองเพิ่งเขียน</p></div>
+    <div class="ws-plus" aria-hidden="true">+</div>
+    <div class="ws-box ws-prompt"><div class="ph"><span class="k">2 · Prompt</span><span class="muted" style="font-size:12.5px">AI รับบท UAT Reviewer</span>
+      <button class="copy" type="button" data-target="p-ws2r" aria-label="Copy prompt ขั้น Coverage Check">Copy prompt</button></div>
+      <pre id="p-ws2r" tabindex="0">คุณเป็น UAT Test Reviewer ที่ไม่ได้เป็นคนเขียน TC ชุดนี้ หน้าที่คือตรวจว่าไฟล์ Test Design ที่แนบ ครอบคลุม Requirement ตั้งต้นครบหรือไม่ เพื่อส่งให้คนตัดสินใจก่อนไปขั้นถัดไป เขียนภาษาไทย ใช้ศัพท์ testing ภาษาอังกฤษได้
+
+ไฟล์ที่แนบ:
+- Requirement ตั้งต้น
+- TCM-TC
+
+ข้อกำหนด:
+- ห้ามใช้ Skill อื่นนอกเหนือจากข้อกำหนดนี้
+- ห้ามแก้ไฟล์ Test Design ต้นฉบับ ให้รายงานผลตรวจเป็นไฟล์ใหม่เท่านั้น
+- ยึด requirement เป็นหลัก ห้ามเดา business rule เพิ่ม
+- ห้ามเชื่อคอลัมน์ Requirement Ref หรือเครื่องหมาย x ใน matrix อย่างเดียว
+  ต้องอ่าน Steps / Test Data / Expected Result ของ TC จริงว่าทดสอบ rule นั้นได้หรือไม่
+- ทุกผลตรวจต้องมีหลักฐาน: ยกข้อความจาก requirement แบบคำต่อคำ + TC ID ที่อ้างถึง
+- ถ้าตัดสินไม่ได้ ให้ใส่สถานะ "ให้คนตัดสิน" พร้อมเหตุผล ห้ามเดาเอง
+- คำถามและข้อเสนอแนะเขียนเป็นภาษาไทย
+- เสนอ TC ที่ควรเพิ่มหรือแก้ ต่อจากข้อมูล TC เดิม
+
+ทำเป็นไฟล์ Excel ใหม่ ที่เอาข้อมูลตั้งต้นจากไฟล์ TC เดิม
+โดยอัพเดท TCM, BR Coverage, TC, Rules coverage
+เพิ่ม Summary Sheet (ถ้ายังไม่มี) สรุป Test Coverage (%) 
+
+ตั้งชื่อไฟล์ output:
+- MOCK-101_02_TestDesignReview_yyyymmddhhmm.xlsx
+  (yyyymmddhhmm = วันเวลาที่สร้างไฟล์ เวลาไทย เช่น 202612141530 · งานจริงเปลี่ยน MOCK-101 เป็น Story ID)</pre></div>
+    <div class="ws-plus" aria-hidden="true">=</div>
+    <div class="ws-box"><span class="k">3 · Output</span><p class="mono" style="font-size:13.5px">MOCK-101_<wbr>02_<wbr>TestDesignReview_<wbr>yyyymmddhhmm.xlsx</p><p class="muted" style="font-size:13px">ไฟล์ใหม่ = TC 2.1 ที่อัปเดตแล้ว + Summary Coverage % (= input ของ 2.2)</p><span class="k" style="margin-top:6px">หลังได้ไฟล์ · คนทำต่อ</span><ol style="margin:0;padding-left:18px;font-size:14px;display:grid;gap:4px"><li>เปิด sheet <b>Summary</b> ดู Coverage % และ rule ที่ยังไม่ cover</li><li>สุ่ม rule 3 ข้อ เปิด requirement เทียบเองว่า AI ตรวจถูก</li><li>ตรวจ TC ที่ AI เพิ่มหรือแก้ทีละข้อ: เก็บ / แก้ / ตัด หรือส่งคำถามให้ PO</li><li>มีจุดต้องแก้ สั่ง AI แก้แล้วบันทึกเป็นไฟล์ใหม่ (เวลาใหม่ในชื่อไฟล์)</li></ol></div>
+  </div>
+  <p class="note">Gate: ไปขั้น 2.2 ได้เมื่อ Coverage 100% หรือ rule ที่ยังไม่ cover มีเหตุผลที่คนตัดสินแล้ว (ถาม PO / ยอมรับความเสี่ยง) และคนตรวจ TC ที่ AI เพิ่มหรือแก้ครบแล้ว · AI ร่างได้ แต่คนเป็นคนเซ็นผ่าน</p>
+  <div class="ws-check"><span class="k">4 · คนตรวจ · Success criteria</span><ul><li><label><input type="checkbox" data-k="ws2r-0"> <span>Summary แสดง Coverage % พร้อมตัวเลขที่ใช้คำนวณ</span></label></li><li><label><input type="checkbox" data-k="ws2r-1"> <span>Rules coverage มีครบทุก rule ใน requirement (เทียบหัวข้อใน .md เอง)</span></label></li><li><label><input type="checkbox" data-k="ws2r-2"> <span>สุ่ม 3 rule แล้วผลตรวจของ AI ถูกต้อง มีข้อความ requirement + TC ID เป็นหลักฐาน</span></label></li><li><label><input type="checkbox" data-k="ws2r-3"> <span>TC ที่ AI เพิ่มหรือแก้ ไม่เดา rule และ TCM / BR Matrix อัปเดตตาม</span></label></li><li><label><input type="checkbox" data-k="ws2r-4"> <span>คนตัดสินทุกจุดที่ AI ใส่ "ให้คนตัดสิน" แล้ว</span></label></li></ul><p class="done-msg" hidden>ผ่าน gate แล้ว ไปขั้น 2.2 ได้เลย</p></div>
+</div>
+<div class="ws-panel" role="tabpanel" id="ws3" aria-labelledby="t-ws3" hidden>
+  <div class="ws-head"><span class="ws-no design">2.2</span><div><p class="eyebrow">Workshop 2.2 · Design</p><h3>Test Design (+CR)</h3></div><div class="ws-tools"><span class="tchip">Claude</span><span class="tchip">Fah</span></div></div>
+  <p class="ws-goal"><b>Goal</b> ทำ impact analysis และอัปเดต TCM + TC ให้ตรงกับ CR</p>
+  <div class="ws-flow">
+    <div class="ws-box"><span class="k">1 · Input</span><ul class="files"><li><span class="mono">MOCK-101_<wbr>02_<wbr>TestDesignReview_<wbr>yyyymmddhhmm.xlsx</span> <span class="muted">· TC 2.1 ที่ผ่าน Coverage Check และแก้แล้ว</span></li><li><a href="files/inputs/01b-requirement-v2-CR.md" download>01b-requirement-v2-CR.md</a> <span class="muted">· Requirement v2 หลัง CR C1–C6 (mock)</span></li></ul></div>
+    <div class="ws-plus" aria-hidden="true">+</div>
+    <div class="ws-box ws-prompt"><div class="ph"><span class="k">2 · Prompt</span><span class="muted" style="font-size:12.5px"></span>
+      <button class="copy" type="button" data-target="p-ws3" aria-label="Copy prompt ขั้น 2.2">Copy prompt</button></div>
+      <pre id="p-ws3" tabindex="0">คุณเป็น UAT tester ของ mobile banking app
+
+Input: &lt;Story ID&gt;_02_TestDesignReview_*.xlsx (ผ่าน Coverage Check แล้ว) + requirement v2 (หลัง CR)
+
+ข้อกำหนด:
+- ห้ามใช้ Skill อื่น · ใช้เฉพาะ requirement v2 ห้ามเดา rule ข้อมูลไม่พอให้ตั้ง open question
+- ลำดับงาน: CR_Impact → BR → TCM → TC · TC ทุกข้อต้องมาจากแถว TCM ห้ามคิด TC ใหม่ในชีต TC_
+- คงชื่อชีต, layout และ TC ID เดิมทั้งหมด ห้าม renumber ห้ามลบแถว
+- คำถามเป็นภาษาไทย ยกตัวเลขทุกข้อที่เกี่ยวกับเงิน ห้ามตอบแทน PO
+
+1. CR_Impact (ชีตใหม่)
+   คอลัมน์: CR ID, หัวข้อ, เดิม v1, ใหม่ v2 (verbatim), BR ที่กระทบ, กลุ่ม/ค่า TCM ที่กระทบ, TC ที่กระทบ, Action (แก้/เพิ่ม/ตัด/ไม่กระทบ)
+   - เทียบ v1 กับ v2 ทีละหัวข้อ รวมจุดที่เปลี่ยนแต่ไม่ได้ประกาศเป็น CR
+   - ตารางตัวอย่างใน v2 เทียบทีละแถวกับ TCM แถวที่ขาดหรือถูกข้ามให้บันทึกเป็น gap
+
+2. BR_Coverage: เพิ่มคอลัมน์ CR · BR ที่แก้ให้ขีดฆ่าแถวเดิมแล้วเพิ่ม BR-xx-v2 · BR ใหม่ต่อ ID ถัดไป
+   OpenQuestions: ข้อที่ CR ตอบแล้ว = Closed + อ้าง CR ID · เพิ่มข้อใหม่จาก v2
+
+3. TCM_&lt;Feature&gt; (แก้ในชีตเดิม)
+   - ค่าใหม่จาก CR: เพิ่มคอลัมน์ในกลุ่มที่เกี่ยว หัวต่อท้าย "(CR-Cx)" พื้นเหลือง · merge หัวกลุ่มให้ครอบค่าใหม่ด้วย
+   - ค่าที่ CR ยกเลิก: คงคอลัมน์ไว้ หัวเทาเข้ม + "(ยกเลิก CR-Cx)"
+   - เพิ่มคอลัมน์ CR Impact ต่อจาก Pos/Neg: Unchanged / Modified / New / Removed + CR ID
+   - Modified: แก้ x / Pre step ตาม v2 ไฮไลต์ช่องที่เปลี่ยน
+   - New: ต่อเลขถัดจาก TC สุดท้าย เช่น TC_021 วางต่อท้ายชีต
+   - Removed: คงแถวไว้ ตัวอักษรเทา + เหตุผลใน Note
+   - isTBC อัปเดตตาม OpenQuestions ล่าสุด
+   - เพิ่ม/ตัด TC แก้ใน TCM ก่อนเสมอ
+
+4. TC_&lt;Feature&gt;: แก้ตาม TCM แถวต่อแถว (จำนวน ลำดับ ID ตรงกัน 100%)
+   - 5 คอลัมน์แรก (isTBC ถึง Description) = สูตรอ้างแถวเดียวกันใน TCM · เพิ่มคอลัมน์ CR Impact
+   - Expected = verbatim จาก v2 + ตัวเลขที่คำนวณจริง ครบทุกค่าที่มี x
+   - Regression = Y ให้รวม TC Unchanged ที่อยู่ใน flow เดียวกับ CR · ทบทวน Smoke
+
+5. Summary: เพิ่มจำนวน Unchanged / Modified / New / Removed (สูตร ห้าม hardcode)
+
+ตรวจก่อนส่ง: แถว TC_ = TCM, TC No ตรงทุกแถว, ทุก BR v2 มี ≥1 TC, จัดคอลัมน์แต่ละชีตให้ดี
+
+ลำดับชีต: Summary, TCM_&lt;Feature&gt;, TC_&lt;Feature&gt;, BR_Coverage, CR_Impact, OpenQuestions, OutOfScope
+
+บันทึกเป็นไฟล์ใหม่ ไม่เขียนทับ input แล้วสรุปในแชท: CR แต่ละข้อกระทบ TC ไหน (แก้/เพิ่ม/ตัด), แถวตัวอย่าง v2 ที่ขาด
+
+ชื่อไฟล์: &lt;Story ID&gt;_02_TestDesign_CR_yyyymmddhhmm.xlsx</pre></div>
+    <div class="ws-plus" aria-hidden="true">=</div>
+    <div class="ws-box"><span class="k">3 · Output</span><p class="mono" style="font-size:13.5px">MOCK-101_<wbr>02_<wbr>TestDesign_<wbr>CR_<wbr>yyyymmddhhmm.xlsx (ไฟล์ใหม่)</p>
+      <span class="k" style="margin-top:6px">ตัวอย่างผลลัพธ์ (mock)</span><ul class="files"><li><a href="files/examples/MOCK-101_02_TestDesign_CR_202611290712.xlsx" download>MOCK-101_<wbr>02_<wbr>TestDesign_<wbr>CR_<wbr>202611290712.xlsx</a></li></ul></div>
+  </div>
+  <p class="note">ไฮไลต์: ตารางตัวอย่างจาก PO ใน v2 ตั้งใจข้ามเคส No 6, 8, 11, 15, 17, 20 ดูว่า AI เจอไหม</p>
+  <div class="ws-check"><span class="k">4 · คนตรวจ · Success criteria</span><ul><li><label><input type="checkbox" data-k="ws3-0"> <span>ทุก business rule มี TC ครอบคลุม</span></label></li><li><label><input type="checkbox" data-k="ws3-1"> <span>ระบุ rule ที่เปลี่ยนจาก CR ครบ</span></label></li><li><label><input type="checkbox" data-k="ws3-2"> <span>บอกได้ว่า TC v1 ข้อไหนแก้ เพิ่ม หรือตัดทิ้ง</span></label></li></ul><p class="done-msg" hidden>ครบทุกข้อแล้ว ไปขั้นถัดไปได้เลย</p></div>
+</div>
+<div class="ws-panel" role="tabpanel" id="ws3r" aria-labelledby="t-ws3r" hidden>
+  <div class="ws-head"><span class="ws-no design" style="font-size:13px">HITL</span><div><p class="eyebrow">Workshop 2.2 → 3 · Human in the loop</p><h3>CR Coverage Check ก่อนไปขั้น 3</h3></div><div class="ws-tools"><span class="tchip">Claude</span><span class="tchip">Fah</span></div></div>
+  <p class="ws-goal"><b>Goal</b> ให้ AI reviewer ตรวจว่า TCM + TC หลัง CR ครอบคลุมทั้ง rule เดิมที่ยังใช้อยู่และ rule ที่เปลี่ยนจาก CR ครบ แล้ว<b style="font-family:inherit;font-size:inherit;text-transform:none;letter-spacing:0;color:inherit;margin:0">คนเป็นคนตัดสิน</b></p>
+  <div class="ws-flow">
+    <div class="ws-box"><span class="k">1 · Input</span><ul class="files"><li><a href="files/inputs/01-requirement-v1.md" download>01-requirement-v1.md</a> <span class="muted">· Requirement ตั้งต้น (mock)</span></li><li><a href="files/inputs/01b-requirement-v2-CR.md" download>01b-requirement-v2-CR.md</a> <span class="muted">· CR C1–C6 (mock)</span></li><li><span class="mono">MOCK-101_<wbr>02_<wbr>TestDesign_<wbr>CR_<wbr>yyyymmddhhmm.xlsx</span> <span class="muted">· TCM-TC หลังเพิ่ม CR = Output จากขั้น 2.2</span></li></ul><p class="muted" style="font-size:14px">แนะนำให้เปิด <b>แชทใหม่</b> เหมือนขั้น Coverage Check แรก</p></div>
+    <div class="ws-plus" aria-hidden="true">+</div>
+    <div class="ws-box ws-prompt"><div class="ph"><span class="k">2 · Prompt</span><span class="muted" style="font-size:12.5px">AI รับบท UAT Reviewer</span>
+      <button class="copy" type="button" data-target="p-ws3r" aria-label="Copy prompt ขั้น CR Coverage Check">Copy prompt</button></div>
+      <pre id="p-ws3r" tabindex="0">คุณเป็น UAT Test Reviewer ที่ไม่ได้เป็นคนเขียน TC ชุดนี้ หน้าที่คือตรวจว่า TCM-TC หลังเพิ่ม CR ครอบคลุมทั้ง Requirement ตั้งต้นและ CR ครบหรือไม่ เพื่อส่งให้คนตัดสินใจก่อนไปขั้นถัดไป เขียนภาษาไทย ใช้ศัพท์ testing ภาษาอังกฤษได้
+
+ไฟล์ที่แนบ:
+- Requirement ตั้งต้น
+- CR
+- TCM-TC ที่ได้หลังจากเพิ่ม CR
+
+ข้อกำหนด:
+- ห้ามใช้ Skill อื่นนอกเหนือจากข้อกำหนดนี้
+- ห้ามแก้ไฟล์ TCM-TC ต้นฉบับ ให้รายงานผลตรวจเป็นไฟล์ใหม่เท่านั้น
+- ถ้า Requirement ตั้งต้นกับ CR ขัดกัน ให้ยึด CR · rule เดิมที่ CR ไม่ได้แตะ ยังต้องมี TC ครอบคลุม
+- ห้ามเดา business rule เพิ่ม
+- ห้ามเชื่อคอลัมน์ Requirement Ref หรือเครื่องหมาย x ใน matrix อย่างเดียว
+  ต้องอ่าน Steps / Test Data / Expected Result ของ TC จริงว่าทดสอบ rule นั้นได้หรือไม่
+- ตรวจ CR ทีละข้อ: TC ไหนต้องแก้ เพิ่ม หรือตัดทิ้ง · TC ที่ Expected ยังเป็น rule เดิมที่ CR เปลี่ยนแล้ว = ผิด
+- ตารางตัวอย่างใน CR ทุกแถวต้องมี TC ที่ตัวเลขตรงกัน · ถ้าเลข No ข้าม ให้ตั้งเป็นคำถาม PO ห้ามเติม expected เอง
+- เคสเงินให้คำนวณตัวเลขใน TC ซ้ำเองตาม rule ล่าสุด แล้วแสดงวิธีคิด
+- ทุกผลตรวจต้องมีหลักฐาน: ยกข้อความจาก requirement หรือ CR แบบคำต่อคำ + TC ID ที่อ้างถึง
+- ถ้าตัดสินไม่ได้ ให้ใส่สถานะ "ให้คนตัดสิน" พร้อมเหตุผล ห้ามเดาเอง
+- คำถามและข้อเสนอแนะเขียนเป็นภาษาไทย
+- เสนอ TC ที่ควรเพิ่มหรือแก้ ต่อจากข้อมูล TC เดิม
+
+ทำเป็นไฟล์ Excel ใหม่ ที่เอาข้อมูลตั้งต้นจากไฟล์ TCM-TC เดิม
+โดยอัพเดท TCM, BR Coverage, TC, Rules coverage
+เพิ่ม CR Impact Sheet สรุปผลทีละ CR (rule เดิม, rule ใหม่, TC ที่แก้ / เพิ่ม / ตัดทิ้ง)
+เพิ่ม Summary Sheet (ถ้ายังไม่มี) สรุป Test Coverage (%) และจำนวน TC คงเดิม / แก้ / เพิ่ม / ตัดทิ้ง
+
+ตั้งชื่อไฟล์ output:
+- MOCK-101_02_TestDesignReview_CR_yyyymmddhhmm.xlsx
+  (yyyymmddhhmm = วันเวลาที่สร้างไฟล์ เวลาไทย เช่น 202612141530 · งานจริงเปลี่ยน MOCK-101 เป็น Story ID)</pre></div>
+    <div class="ws-plus" aria-hidden="true">=</div>
+    <div class="ws-box"><span class="k">3 · Output</span><p class="mono" style="font-size:13.5px">MOCK-101_<wbr>02_<wbr>TestDesignReview_<wbr>CR_<wbr>yyyymmddhhmm.xlsx</p><p class="muted" style="font-size:13px">ไฟล์ใหม่ = TC หลัง CR ที่อัปเดตแล้ว + CR Impact + Summary Coverage % (= input ของขั้น 3)</p><span class="k" style="margin-top:6px">หลังได้ไฟล์ · คนทำต่อ</span><ol style="margin:0;padding-left:18px;font-size:14px;display:grid;gap:4px"><li>เปิด sheet <b>Summary</b> ดู Coverage % และ rule ที่ยังไม่ cover</li><li>เปิด CR เทียบ sheet <b>CR Impact</b> เองว่า C1–C6 ครบ</li><li>สุ่มแถวตัวอย่าง PO 3 แถว คำนวณเองเทียบ TC</li><li>ตรวจ TC ที่ AI เพิ่ม แก้ หรือตัดทิ้งทีละข้อ: เก็บ / แก้ / ตัด หรือส่งคำถามให้ PO</li><li>มีจุดต้องแก้ สั่ง AI แก้แล้วบันทึกเป็นไฟล์ใหม่ (เวลาใหม่ในชื่อไฟล์)</li></ol></div>
+  </div>
+  <p class="note">Gate: ไปขั้น 3 Data Prep ได้เมื่อ CR C1–C6 ครบทุกข้อ, Coverage 100% หรือ rule ที่ยังไม่ cover มีเหตุผลที่คนตัดสินแล้ว (ถาม PO / ยอมรับความเสี่ยง) และคนตรวจ TC ที่ AI เพิ่ม แก้ หรือตัดทิ้งครบแล้ว · AI ร่างได้ แต่คนเป็นคนเซ็นผ่าน</p>
+  <div class="ws-check"><span class="k">4 · คนตรวจ · Success criteria</span><ul><li><label><input type="checkbox" data-k="ws3r-0"> <span>CR Impact ครบ C1–C6 และบอกได้ว่า TC ไหนแก้ เพิ่ม หรือตัดทิ้ง</span></label></li><li><label><input type="checkbox" data-k="ws3r-1"> <span>rule เดิมที่ CR ไม่ได้แตะ ยังมี TC ครอบคลุม และ Summary แสดง Coverage % พร้อมตัวเลขที่ใช้คำนวณ</span></label></li><li><label><input type="checkbox" data-k="ws3r-2"> <span>AI เจอเลข No ที่ข้ามในตารางตัวอย่างของ PO และตั้งเป็นคำถาม PO</span></label></li><li><label><input type="checkbox" data-k="ws3r-3"> <span>สุ่ม 3 แถวตัวอย่างแล้วตัวเลขใน TC ถูกต้อง</span></label></li><li><label><input type="checkbox" data-k="ws3r-4"> <span>คนตรวจ TC ที่ AI เพิ่ม แก้ หรือตัดทิ้ง และตัดสินทุกจุด "ให้คนตัดสิน" แล้ว</span></label></li></ul><p class="done-msg" hidden>ผ่าน gate แล้ว ไปขั้น 3 ได้เลย</p></div>
+</div>
+<div class="ws-panel" role="tabpanel" id="ws4" aria-labelledby="t-ws4" hidden>
+  <div class="ws-head"><span class="ws-no data">3</span><div><p class="eyebrow">Workshop 3 · Data Prep</p><h3>Data Prep</h3></div><div class="ws-tools"><span class="tchip">Claude</span><span class="tchip">Fah</span></div></div>
+  <p class="ws-goal"><b>Goal</b> วางแผน data และ test profile จาก TC</p>
+  <div class="ws-flow">
+    <div class="ws-box"><span class="k">1 · Input</span><ul class="files"><li><span class="mono">MOCK-101_<wbr>02_<wbr>TestDesignReview_<wbr>CR_<wbr>yyyymmddhhmm.xlsx</span> <span class="muted">· TC หลัง CR ที่ผ่าน CR Coverage Check และแก้แล้ว</span></li></ul><p class="muted" style="font-size:14px">ยังไม่มีไฟล์ของตัวเอง ใช้ตัวอย่าง mock แทนได้: <a href="files/examples/MOCK-101_02_TestDesign_CR_202611290712.xlsx" download>MOCK-101_<wbr>02_<wbr>TestDesign_<wbr>CR_<wbr>202611290712.xlsx</a></p></div>
+    <div class="ws-plus" aria-hidden="true">+</div>
+    <div class="ws-box ws-prompt"><div class="ph"><span class="k">2 · Prompt</span><span class="muted" style="font-size:12.5px"></span>
+      <button class="copy" type="button" data-target="p-ws4" aria-label="Copy prompt ขั้น 3">Copy prompt</button></div>
+      <pre id="p-ws4" tabindex="0">คุณเป็น UAT test data planner ของแอป mobile banking
+จากไฟล์ TC ที่แนบ ช่วยทำงานต่อไปนี้:
+
+1. สรุป Data ที่ต้องใช้
+2. สรุป Test profile ที่ต้องใช้
+3. Map Data กับ Test Case
+4. วางแผน test account ให้ 1 account ใช้ได้หลาย TC โดยไม่ชนกัน
+5. เพิ่มชีทสรุป Data Prep ต่อจากชีท TC เดิม แล้วบันทึกเป็นไฟล์ใหม่
+6. เตรียม Data เผื่อ Regression
+
+ใช้ข้อมูล synthetic / mock เท่านั้น ห้ามใช้ข้อมูลลูกค้าหรือ production
+
+ข้อกำหนด:
+- ห้ามใช้ Skill อื่นนอกเหลือจากข้อกำหนดนี้
+- ใช้ข้อมูลจาก requirement ที่แนบเท่านั้น ห้ามเดา business rule เพิ่ม
+- ถ้าข้อมูลไม่พอ ให้เขียนเป็น assumption หรือ open question แยกไว้ ไม่ต้องเติมเอง
+- ตั้งต้นจากไฟล์ TC เดิม แล้วเพิ่มชีทสรุป Data Prep, ใน TC เพิ่ม Column Data ที่ต้องใช้ในแต่ละข้อ
+
+ตั้งชื่อไฟล์ output:
+- MOCK-101_03_DataPrep_yyyymmddhhmm.xlsx  (บันทึกเป็นไฟล์ใหม่ ไม่ทับไฟล์ TC เดิม)
+  (yyyymmddhhmm = วันเวลาที่สร้างไฟล์ เวลาไทย เช่น 202612141530 · งานจริงเปลี่ยน MOCK-101 เป็น Story ID)</pre></div>
+    <div class="ws-plus" aria-hidden="true">=</div>
+    <div class="ws-box"><span class="k">3 · Output</span><p class="mono" style="font-size:13.5px">MOCK-101_<wbr>03_<wbr>DataPrep_<wbr>yyyymmddhhmm.xlsx (TC + ชีท Data Prep)</p>
+      <span class="k" style="margin-top:6px">ตัวอย่างผลลัพธ์ (mock)</span><ul class="files"><li><a href="files/examples/MOCK-101_03_DataPrep_202611290712.xlsx" download>MOCK-101_<wbr>03_<wbr>DataPrep_<wbr>202611290712.xlsx · ชีท DataPrep_<wbr>Summary, TC_<wbr>Data_<wbr>Map, Account_<wbr>Plan</a></li></ul></div>
+  </div>
+  
+  <div class="ws-check"><span class="k">4 · คนตรวจ · Success criteria</span><ul><li><label><input type="checkbox" data-k="ws4-0"> <span>ทุก TC มี data ที่ map ไว้</span></label></li><li><label><input type="checkbox" data-k="ws4-1"> <span>Test profile ครบตาม TC</span></label></li><li><label><input type="checkbox" data-k="ws4-2"> <span>1 account ใช้ได้หลาย TC โดยไม่ชนกัน</span></label></li></ul><p class="done-msg" hidden>ครบทุกข้อแล้ว ไปขั้นถัดไปได้เลย</p></div>
+</div>
+<div class="ws-panel" role="tabpanel" id="ws5a" aria-labelledby="t-ws5a" hidden>
+  <div class="ws-head"><span class="ws-no exec">4</span><div><p class="eyebrow">Workshop 4 · Execution (Adhoc)</p><h3>Test Execution แบบ Adhoc</h3></div><div class="ws-tools"><span class="tchip">Claude</span><span class="tchip">Maestro</span><span class="tchip">Android Studio</span></div></div>
+  <p class="ws-goal"><b>Goal</b> สั่ง AI ให้รันเคสบน emulator ได้ทันทีจากคำสั่งสั้นๆ ไม่ต้องมีไฟล์ TC ก่อน แล้วได้สรุปผลพร้อม draft defect</p>
+  <div class="ws-flow">
+    <div class="ws-box"><span class="k">1 · Input</span><ul class="files"><li>Emulator ที่ติดตั้ง CLICX app (build บน test env)</li><li>Test data ของ test env <span class="muted">· PIN, OTP, LASER, CID, เบอร์ ที่เลือกไว้</span></li><li><a href="files/examples/CLICX_04.1_Adhoc_TC_Transfer_Success.md" download>CLICX_<wbr>04.1_<wbr>Adhoc_<wbr>TC_<wbr>Transfer_<wbr>Success.md</a> <span class="muted">· Test case โอนเงินสำเร็จ (ถ้ามี)</span></li></ul></div>
+    <div class="ws-plus" aria-hidden="true">+</div>
+    <div class="ws-box ws-prompt"><div class="ph"><span class="k">2 · Prompt</span><span class="muted" style="font-size:12.5px"></span>
+      <button class="copy" type="button" data-target="p-ws5a" aria-label="Copy prompt ขั้น 4 Adhoc">Copy prompt</button></div>
+      <pre id="p-ws5a" tabindex="0">
+
+เปิด emu Android ในเครื่อง
+รันแบบเร็วหน่อยได้ไหม ไม่ต้องหน่วงมาก
+เปิด clicx app
+Login ถ้า login อยู่แล้ว PIN = 963852
+ถ้ายังไม่ได้ login ให้ onboard ด้วย
+  OTP : 999999
+  LASER : QA9876543210
+  LAST_NAME : โรบอท
+  FIRST_NAME : สามสิบหก
+  CID : ที่เลือกไว้
+  MOBILE_NO : ที่เลือกไว้
+
+Execute test case: CLICX_04.1_Adhoc_TC_Transfer_Success.md
+เป็นเคสโอนเงินสำเร็จ โดยเปลี่ยน บช ปลายทางเป็น
+   โอนเงิน ไปบัญชีคลิ๊กซ์ CLICX เลขที่ 1300002442
+   จำนวน 1 บาท
+   เช็คสลิป ว่าข้อมูลถูก กด save slip ได้, transaction history, noti
+   ต้องสามารถ regen slip ได้จาก history
+
+หลังจากรันเสร็จแล้ว สรุปผล และสร้าง draft defect สำหรับข้อ 1</pre></div>
+    <div class="ws-plus" aria-hidden="true">=</div>
+    <div class="ws-box"><span class="k">3 · Output</span><p class="mono" style="font-size:13.5px">results/&lt;ts&gt;/ (screenshot · VDO · log ต่อเคส) · ExecutionReport_<wbr>&lt;ts&gt;.xlsx · draft defect ของเคส 1</p>
+       <span class="k" style="margin-top:6px">ตัวอย่างผลลัพธ์</span><ul class="files"><li><a href="files/examples/defects/MOCK-101_05_DEF-01_TC-02_202612171547.docx" download>MOCK-101_<wbr>05_<wbr>DEF-01_<wbr>TC-02_<wbr>202612171547.docx</a> <span class="muted">· draft defect จากรันจริง (โอนไปบัญชีที่ไม่พบ) ฝัง screenshot ใน Actual</span></li></ul></div>
+  </div>
+  <p class="note">ใช้ได้เฉพาะ test env กับ test data ที่ทีมเตรียมไว้ · ห้ามใช้ credential หรือบัญชีจริง</p>
+  <div class="ws-check"><span class="k">4 · คนตรวจ · Success criteria</span><ul><li><label><input type="checkbox" data-k="ws5a-0"> <span>รันครบ 2 เคส มี screenshot / VDO ทุกเคส</span></label></li><li><label><input type="checkbox" data-k="ws5a-1"> <span>เคส 2: สลิปถูกต้อง, save slip ได้, มีใน transaction history และ noti, regen slip จาก history ได้</span></label></li><li><label><input type="checkbox" data-k="ws5a-2"> <span>มีสรุปผล และ draft defect ของเคส 1 พร้อมหลักฐาน</span></label></li></ul><p class="done-msg" hidden>ครบทุกข้อแล้ว ไปขั้นถัดไปได้เลย</p></div>
+</div>
+<div class="ws-panel" role="tabpanel" id="ws5" aria-labelledby="t-ws5" hidden>
+  <div class="ws-head"><span class="ws-no exec">4</span><div><p class="eyebrow">Workshop 4 · Execution</p><h3>Test Execution (Idea)</h3></div><div class="ws-tools"><span class="tchip">Maestro</span><span class="tchip">Android Studio</span><span class="tchip">Xcode</span></div></div>
+  <p class="ws-goal"><b>Goal</b> แปลง TC เป็น Maestro flow ที่รันได้จริง ดูแลง่าย พร้อม Execution Report และ draft defect โดยไม่เดา UI</p>
+  <div class="ws-flow">
+    <div class="ws-box"><span class="k">1 · Input</span><ul class="files"><li><a href="files/examples/MOCK-101_03_DataPrep_202611290712.xlsx" download>MOCK-101_<wbr>03_<wbr>DataPrep_<wbr>yyyymmddhhmm.xlsx</a> <span class="muted">· = Output จากขั้น 3</span></li></ul></div>
+    <div class="ws-plus" aria-hidden="true">+</div>
+    <div class="ws-box ws-prompt"><div class="ph"><span class="k">2 · Prompt</span><span class="muted" style="font-size:12.5px"></span>
+      <button class="copy" type="button" data-target="p-ws5" aria-label="Copy prompt ขั้น 4">Copy prompt</button></div>
+      <pre id="p-ws5" tabindex="0"># Maestro TC Writer / Executer
+
+**ก่อนเริ่ม:** อ่าน CLAUDE.md ของโปรเจกต์ (appId, device ของแต่ละ platform, test data, gotcha)
+และ `references/screen-labels.md` ของโปรเจกต์ ถ้าข้อมูลไม่พอ → ถาม user ห้ามเดา
+
+## W — เขียน
+1. **วางแผน:** ทำตาราง `TC ID | module | ไฟล์ | Android | iOS | reuse | Auto/Manual` → รอ user ยืนยัน
+2. **Platform:** แยกไฟล์ `android/tests/...` กับ `ios/tests/...` โดยใช้ชื่อไฟล์เดียวกัน
+   - label หรือหน้าจอที่ต่างกัน ให้ดูจาก screen-labels ถ้ายังไม่มีข้อมูล → dump หน้าจอจริงด้วย `maestro hierarchy`
+     หรือใส่ `&lt;&lt;SELECTOR: iOS - ชื่อปุ่ม&gt;&gt;`
+   - ถ้าต่างกันแค่ 1-2 จุด ใช้ `runFlow: when: platform: iOS` ในไฟล์เดียวได้
+3. **2 ภาษาเสมอ:** selector ข้อความทุกตัวเป็น `&quot;(Confirm|ยืนยัน)&quot;` ใช้ id ก่อนถ้ามี
+   label ภาษาไหนที่ยังเดา → `# TODO: label EN ยังไม่ได้ verify`
+4. **หลักฐาน:**
+   - `takeScreenshot: &quot;{tc}_{NN}_{action}&quot;` หลังทุก action และทุกครั้งที่เข้าหน้าใหม่ (NN เรียงเลข step)
+   - VDO ใส่ไว้ใน header ของไฟล์ที่เป็นจุดเริ่มรัน:
+     ```yaml
+     onFlowStart:
+       - runFlow: { when: { true: &quot;${typeof IN_FLOW === &#x27;undefined&#x27;}&quot; }, commands: [ startRecording: &quot;{tc}&quot; ] }
+     onFlowComplete:
+       - runFlow: { when: { true: &quot;${typeof IN_FLOW === &#x27;undefined&#x27;}&quot; }, commands: [ stopRecording ] }
+     ```
+     flow จะ set `IN_FLOW: &quot;true&quot;` เพื่อไม่ให้ test ที่ถูกเรียกต่อเริ่มอัด VDO ซ้อน
+5. **กฎอื่น:** ตั้งชื่อ `{app}_{module}_{หัวข้อ}_{action}` · env ใช้ pattern `typeof` · ตัวเลขใช้ regex ·
+   หลังเปลี่ยนหน้าใช้ `extendedWaitUntil` · ปุ่มนอกจอใช้ `scrollUntilVisible` · ห้ามใช้ `sleep` ·
+   log `[RESULT]` · ทำไม่ได้ให้ใส่ `# MANUAL: เหตุผล`
+6. รัน `python scripts/lint_maestro.py &lt;ไฟล์&gt;` ให้ผ่าน
+
+## E — รัน
+1. เช็ค device: Android `adb devices` / iOS `xcrun simctl list devices booted` · ปิด Maestro Studio ก่อน
+2. รันทีละ platform และทีละ TC:
+   `maestro --device &lt;id&gt; test &lt;file&gt; --format junit --test-output-dir results/&lt;ts&gt;/&lt;platform&gt;/&lt;tc&gt;`
+3. ผลของแต่ละ TC อยู่ที่ `results/&lt;ts&gt;/&lt;platform&gt;/&lt;tc&gt;/` → screenshots, `{tc}.mp4`, `maestro.log`, `junit.xml`
+4. ตัดสินผลจาก junit + `[RESULT]` + screenshot · ถ้า Fail ให้แยกเป็น `Script` / `Env` / `Defect`
+5. **Report** `{StoryID}_ExecutionReport_&lt;ts&gt;.xlsx` (เวลาไทย) บันทึกไว้ใน `results/&lt;ts&gt;/`
+   - Summary: วันเวลา, device ของแต่ละ platform, ภาษา, Pass/Fail แยก platform, **path ของ results/&lt;ts&gt;/**
+   - Result: TC ID | Platform | ไฟล์ | ผล | ประเภท Fail | เวลา | **Screenshot path** | **VDO path** | **Log path**
+   - Defect: Title | Platform | Steps | Expected | Actual | Evidence path | Env/Data
+6. ปิดงานด้วยการแจ้งในแชท: path ของ report + สรุป Pass/Fail
+
+## ห้าม
+- กด action ที่ใช้ data ได้ครั้งเดียว ถ้ายังไม่ได้รับอนุญาต · แก้ไฟล์ระหว่างรัน
+- บอกว่า PASS ทั้งที่ยังไม่ได้รันจริง · บอกว่า iOS ผ่าน จากผลที่รันบน Android</pre></div>
+    <div class="ws-plus" aria-hidden="true">=</div>
+    <div class="ws-box"><span class="k">3 · Output</span><p class="mono" style="font-size:13.5px">MOCK-101_<wbr>04_<wbr>Maestro_<wbr>yyyymmddhhmm/ · MOCK-101_<wbr>04_<wbr>ExecutionReport_<wbr>yyyymmddhhmm.xlsx</p>
+      <span class="k" style="margin-top:6px">ตัวอย่างผลลัพธ์ (mock)</span><ul class="files"><li><a href="files/inputs/MOCK-101_04_ExecutionReport_202611290712.csv" download>MOCK-101_<wbr>04_<wbr>ExecutionReport_<wbr>202611290712.csv · ตัวอย่างผลรัน 50 runs</a></li></ul></div>
+  </div>
+  <p class="note">ขั้นนี้เป็นไอเดีย ต้องมีเครื่อง/emulator ที่ติดตั้ง Maestro และ build บน test env · ห้ามใช้ credential จริง</p>
+  <div class="ws-check"><span class="k">4 · คนตรวจ · Success criteria</span><ul><li><label><input type="checkbox" data-k="ws5-0"> <span>รัน flow สำเร็จบน test env</span></label></li><li><label><input type="checkbox" data-k="ws5-1"> <span>มี Execution Report</span></label></li><li><label><input type="checkbox" data-k="ws5-2"> <span>เคสที่ Maestro ทำไม่ได้ถูก tag Manual ไม่ถูกข้าม</span></label></li></ul><p class="done-msg" hidden>ครบทุกข้อแล้ว ไปขั้นถัดไปได้เลย</p></div>
+</div>
+<div class="ws-panel" role="tabpanel" id="ws6" aria-labelledby="t-ws6" hidden>
+  <div class="ws-head"><span class="ws-no defect">5</span><div><p class="eyebrow">Workshop 5 · Defect</p><h3>Defect Management</h3></div><div class="ws-tools"><span class="tchip">Claude</span><span class="tchip">Fah</span></div></div>
+  <p class="ws-goal"><b>Goal</b> ร่าง defect จากแถว Fail ให้ทำซ้ำได้และพร้อม log ใน Jira</p>
+  <div class="ws-flow">
+    <div class="ws-box"><span class="k">1 · Input</span><ul class="files"><li><a href="files/inputs/MOCK-101_04_ExecutionReport_202611290712.csv" download>MOCK-101_<wbr>04_<wbr>ExecutionReport_<wbr>202611290712.csv</a> <span class="muted">· Run sheet ที่มีแถว Fail 3 แถว</span></li><li class="mono" style="font-size:13px">results/&lt;ts&gt;/ <span class="muted">· ถ้ารันจาก Maestro: ExecutionReport.xlsx + รูป / VDO / log ของแต่ละ TC (= Output จากขั้น 4)</span></li><li><a href="files/inputs/01b-requirement-v2-CR.md" download>01b-requirement-v2-CR.md</a> <span class="muted">· Requirement v2</span></li></ul></div>
+    <div class="ws-plus" aria-hidden="true">+</div>
+    <div class="ws-box ws-prompt"><div class="ph"><span class="k">2 · Prompt</span><span class="muted" style="font-size:12.5px"></span>
+      <button class="copy" type="button" data-target="p-ws6" aria-label="Copy prompt ขั้น 5">Copy prompt</button></div>
+      <pre id="p-ws6" tabindex="0">คุณเป็น UAT Tester ช่วยร่าง UAT Defect พร้อม log ใน Jira จากผลรันที่ Fail
+แนบ: ผลรัน (Execution Report / run sheet หรือโฟลเดอร์ results/&lt;ts&gt;/ ของ Maestro), requirement v2,
+ข้อมูล env / device / tester ของทีม
+
+## 1 · Defect 1 ใบ = 1 ไฟล์ .docx เรียงหัวข้อแบบหน้า Jira
+**Title:** `[UAT][E2E][&lt;Tribe&gt;][&lt;AND|iOS&gt;][&lt;Feature&gt;] อาการ – เงื่อนไข`
+**ตารางหัว:** Project · Type = UAT Defect · Components · Priority · Severity (แนะนำ + เหตุผล 1 บรรทัด) ·
+Fix version · Labels · Test Date · System · Issue links (อาการเดียวกันอีก platform → clone และอ้างใบเดิม)
+**Description**
+- ENV · Device · Version (`AND: x.y.z(build)` / `iOS: x.y.z(build)`)
+- Test data: CID · Mobile No. · Account / LoanappId · Merchant · ยอด (ตาม TC)
+- Tester: Name/Nickname · Team · Tribe · Timestamp
+- Pre-step: (bullet)
+- Step: (bullet ทำซ้ำได้ ไม่ข้าม step)
+**ตาราง 2 คอลัมน์ Actual Result | Expected Result**
+- แถว 1: ข้อความ Actual | Expected อ้าง rule v2 / CR # แบบคำต่อคำ
+- แถว 2: รูป Actual จาก Maestro (ฝังในไฟล์ กว้าง ~6 ซม. ใต้รูปเขียนชื่อไฟล์) | รูป design ที่ถูก ถ้าไม่มีเขียน &quot;ตาม requirement ข้างบน&quot;
+- แถว 3 (ถ้ามี): log ที่เกี่ยวข้อง เช่น บรรทัดที่ fail ใน maestro.log, Chucker / API response
+**Attachments:** VDO, log, รูป (Capture screenshot)
+**Notes:** TC ID · จำนวน TC ที่ blocked by this defect · ข้อสังเกต (ห้ามเดา root cause)
+
+ตั้งชื่อไฟล์ output (ถ้ามาจาก Maestro ให้บันทึกไว้ที่ results/&lt;ts&gt;/defects/):
+- MOCK-101_05_DEF-01_TC-xx_yyyymmddhhmm.docx  (1 defect ต่อ 1 ไฟล์ เลข DEF และ TC ตามจริง)
+- MOCK-101_05_TriageSummary_yyyymmddhhmm.docx
+  (yyyymmddhhmm = วันเวลาที่สร้างไฟล์ เวลาไทย เช่น 202612141530 · งานจริงเปลี่ยน MOCK-101 เป็น Story ID)
+
+## ห้าม
+- ใส่ token / authorization / password ลงเอกสาร ถ้าคัด log มาให้ตัดออกก่อน
+- ใช้รูปของ platform อื่น · บอกว่ามีรูปทั้งที่ยังไม่ได้เปิดดูโฟลเดอร์จริง</pre></div>
+    <div class="ws-plus" aria-hidden="true">=</div>
+    <div class="ws-box"><span class="k">3 · Output</span><p class="mono" style="font-size:13.5px">MOCK-101_<wbr>05_<wbr>DEF-01_<wbr>TC-xx_<wbr>yyyymmddhhmm.docx (1 defect ต่อ 1 ไฟล์) · MOCK-101_<wbr>05_<wbr>TriageSummary_<wbr>yyyymmddhhmm.docx</p>
+      <span class="k" style="margin-top:6px">ตัวอย่างผลลัพธ์</span><ul class="files"><li><a href="files/examples/defects/MOCK-101_05_DEF-01_TC-02_202612171547.docx" download>MOCK-101_<wbr>05_<wbr>DEF-01_<wbr>TC-02_<wbr>202612171547.docx</a> <span class="muted">· จากรันจริง CLICX Adhoc (ขั้น 4) ฝัง screenshot ใน Actual</span></li></ul></div>
+  </div>
+  
+  <div class="ws-check"><span class="k">4 · คนตรวจ · Success criteria</span><ul><li><label><input type="checkbox" data-k="ws6-0"> <span>มี defect ครบทุกแถว Fail</span></label></li><li><label><input type="checkbox" data-k="ws6-1"> <span>Steps ทำซ้ำได้</span></label></li><li><label><input type="checkbox" data-k="ws6-2"> <span>Expected อ้าง rule v2 / CR แบบคำต่อคำ</span></label></li><li><label><input type="checkbox" data-k="ws6-3"> <span>นับ TC ที่ถูก block ถูกต้อง</span></label></li></ul><p class="done-msg" hidden>ครบทุกข้อแล้ว ไปขั้นถัดไปได้เลย</p></div>
+</div>
+<div class="ws-panel" role="tabpanel" id="ws7" aria-labelledby="t-ws7" hidden>
+  <div class="ws-head"><span class="ws-no report">6</span><div><p class="eyebrow">Workshop 6 · Report</p><h3>Report</h3></div><div class="ws-tools"><span class="tchip">Claude</span><span class="tchip">Fah</span><span class="tchip">Rovo</span></div></div>
+  <p class="ws-goal"><b>Goal</b> สรุป Test Progress จาก Zephyr Cycle Summary เป็นรายงานที่ตัวเลขตรงทุกตัว ผู้บริหารอ่านแล้วเข้าใจสถานะทันที</p>
+  <div class="ws-flow">
+    <div class="ws-box"><span class="k">1 · Input</span><ul class="files"><li><a href="files/inputs/mock-zephyr-cycle-summary.json" download>mock-zephyr-cycle-summary.json</a> <span class="muted">· Zephyr Cycle Summary (mock)</span></li></ul><span class="k" style="margin-top:6px">เครื่องมือ (งานจริง)</span><ul class="files"><li><a href="files/tools/install_bookmarklet.html" download>install_bookmarklet.html</a> <span class="muted">· ปุ่มดึง Cycle Summary จาก Zephyr เป็น JSON</span></li></ul></div>
+    <div class="ws-plus" aria-hidden="true">+</div>
+    <div class="ws-box ws-prompt"><div class="ph"><span class="k">2 · Prompt</span><span class="muted" style="font-size:12.5px"></span>
+      <button class="copy" type="button" data-target="p-ws7" aria-label="Copy prompt ขั้น 6">Copy prompt</button></div>
+      <pre id="p-ws7" tabindex="0">คุณเป็น UAT Test Lead ของทีมทดสอบ mobile banking app
+สรุป Test Progress จากข้อมูล Zephyr Cycle Summary ด้านล่าง
+
+{วางข้อมูลจาก Zephyr Cycle Summary หรือไฟล์ mock-zephyr-cycle-summary.json}
+
+หัวข้อ: สรุป 3 บรรทัด, Progress แยกตาม cycle และรวม (total / executed / pass / fail / blocked / N/A),
+% completion, pass rate, defect ที่เปิดอยู่, blocker, risk และแผนต่อไป
+- นับจากข้อมูลที่ให้เท่านั้น แสดงวิธีนับ ห้ามปัดหรือเดาตัวเลข
+- % completion = executed / total · pass rate = PASS / executed
+- ภาษาสั้น อ่านจบใน 1 นาที สำหรับ PO และผู้บริหาร
+
+ตั้งชื่อไฟล์ output:
+- MOCK-101_06_TestProgress_yyyymmddhhmm.md
+  (yyyymmddhhmm = วันเวลาที่สร้างไฟล์ เวลาไทย เช่น 202612141530 · งานจริงเปลี่ยน MOCK-101 เป็น Story ID)</pre></div>
+    <div class="ws-plus" aria-hidden="true">=</div>
+    <div class="ws-box"><span class="k">3 · Output</span><p class="mono" style="font-size:13.5px">MOCK-101_<wbr>06_<wbr>TestProgress_<wbr>yyyymmddhhmm.md</p>
+      <span class="k" style="margin-top:6px">ตัวอย่างผลลัพธ์ (mock)</span><ul class="files"><li><a href="files/examples/MOCK-101_06_TestProgress_202611290712.md" download>MOCK-101_<wbr>06_<wbr>TestProgress_<wbr>202611290712.md</a></li><li><a href="files/examples/MOCK-101_06_UATSummary_202611290712.md" download>MOCK-101_<wbr>06_<wbr>UATSummary_<wbr>202611290712.md</a></li></ul></div>
+  </div>
+  <div class="dl-bar" id="dl-ws7"><span class="k">📥 ดาวน์โหลดไฟล์ของขั้นนี้</span>
+    <div class="dl-group"><span class="gh"><i class="sw report"></i>Template Report <small>· ใช้ในขั้น 6 Report</small></span>
+      <div class="dl-list"><a class="dl-btn" href="files/templates/UAT_Daily_Report_v2_TEMPLATE.xlsx" download>⬇ UAT_Daily_Report_v2_TEMPLATE.xlsx <small>· Daily Test Progress Report</small></a><a class="dl-btn" href="files/templates/UAT_Regression_Report_v1_TEMPLATE.xlsx" download>⬇ UAT_Regression_Report_v1_TEMPLATE.xlsx <small>· Regression Daily Report</small></a></div>
+      <p class="muted" style="margin:0;font-size:13.5px"><b>install_bookmarklet.html</b> (ใน Input ด้านบน): เปิดใน Chrome/Edge แล้วลากปุ่มไปวางที่แถบ Bookmarks (ครั้งเดียว) · เปิดหน้า Zephyr Cycle Summary แล้วกดปุ่ม จะได้ตาราง Copy JSON / Download .json ไปแนบให้ AI</p></div>
+  </div>
+  <div class="ws-check"><span class="k">4 · คนตรวจ · Success criteria</span><ul><li><label><input type="checkbox" data-k="ws7-0"> <span>ตัวเลขตรงกับ Zephyr 100%</span></label></li><li><label><input type="checkbox" data-k="ws7-1"> <span>ครบทุก cycle</span></label></li><li><label><input type="checkbox" data-k="ws7-2"> <span>แสดงวิธีนับ ไม่ปัดหรือเดาตัวเลข</span></label></li></ul><p class="done-msg" hidden>ครบทุกข้อแล้ว ไปขั้นถัดไปได้เลย</p></div>
+</div>
+  <div class="ws-nav"><button type="button" id="wsPrev">← ขั้นก่อนหน้า</button><button type="button" id="wsNext">ขั้นถัดไป →</button></div>
+  <p class="note">ใช้เฉพาะ AI tool ที่องค์กรอนุมัติ · ห้ามแนบข้อมูลลูกค้า, production, เลขบัญชีจริง หรือ credential · AI ร่าง คนตรวจและตัดสินใจทุกครั้ง</p>
+</section>
+
+<section id="prompt-skill">
+  <div class="head"><span class="step">11:25–11:35 (10 นาที)</span><h2>Prompt vs. Skill</h2>
+  <p class="col">ใน Workshop เราสั่งงาน AI ด้วย <b>prompt</b> ทุก test activity · prompt ดีได้ผลดี แต่ถ้า prompt ไม่ครบหรือเขียนต่างไป ผลลัพธ์ก็ออกมาไม่เหมือนเดิม · <b>skill</b> จึงช่วย predefine วิธีทำและหน้าตา output ไว้ล่วงหน้า</p></div>
+  <div class="vs">
+    <div class="card"><p class="eyebrow">Prompt</p><h3>เขียนใหม่ทุกครั้ง</h3><ul>
+      <li>ต้องอธิบายงาน รูปแบบ output และข้อห้ามเองทุกรอบ</li>
+      <li>prompt ไม่ดี หรือคนละคนเขียน → ผลลัพธ์ต่างกัน</li>
+      <li>ยืดหยุ่น เหมาะกับงานใหม่หรือลองไอเดีย</li></ul></div>
+    <div class="card future"><p class="eyebrow" style="color:var(--accent)">Skill</p><h3>กำหนดวิธีทำไว้ให้แล้ว</h3><ul>
+      <li>รวมขั้นตอน รูปแบบ output และกติกาไว้ในที่เดียว เรียกใช้ด้วยชื่อ</li>
+      <li>ได้ output ใกล้เคียงเดิมทุกครั้ง ทุกคนในทีมได้มาตรฐานเดียวกัน</li>
+      <li>เหมาะกับงานที่ทำซ้ำ เช่น test plan, TCM, TC</li></ul></div>
+  </div>
+  <p class="note"><b>ใกล้เคียง ไม่ใช่เท่ากันทุกครั้ง</b> · skill ช่วยให้ output ออกมาใกล้เคียงของเดิม แต่ไม่ได้ guarantee ว่าจะเหมือนกันทุกครั้ง คนยังต้องรีวิวและตัดสินใจเสมอ</p>
+  <div class="grid2" style="grid-template-columns:1fr">
+    <div class="card" style="gap:10px"><p class="eyebrow">ลองเรียกดู · ทุกคน</p><h3>เรียก skill ใน Discord</h3>
+      <p style="font-size:14.5px">ใน thread ของตัวเอง พิมพ์ <code>@FAH</code> แล้วขึ้นบรรทัดใหม่ <code>/uat-test-lead</code> ส่งได้เลย · FAH จะถามว่าจะทำขั้นไหน แล้วขอไฟล์ PPT / Jira / requirement</p>
+      <figure><img src="files/discord/04-call-uat-test-lead.png" alt="Thread ใน Discord ที่ tag @FAH แล้วพิมพ์ /uat-test-lead และ FAH ตอบกลับพร้อมเมนู 5 ขั้น" width="1172" height="970" loading="lazy" style="max-width:100%;height:auto;border-radius:8px"><figcaption>ตัวอย่าง: เรียก /uat-test-lead แล้ว FAH ตอบพร้อมเมนู 5 ขั้นให้เลือก</figcaption></figure></div>
+    <div class="card" style="gap:10px"><p class="eyebrow">อีกแบบ · เรียกตาม Pillar</p><h3>เรียก Pillar 1, 2 ใน Discord</h3>
+      <p style="font-size:14.5px">พิมพ์ <code>@FAH Pillar 1</code> หรือ <code>@FAH Pillar 2</code> ตามด้วย ticket ได้เลย เช่น <code>P1 NN-686058</code> · ส่งได้ทั้ง ticket key, หลาย ticket (สูงสุด 5), Jira URL หรือไฟล์ Excel/Text ที่มีรายการ ticket</p>
+      <ul style="margin:0;padding-left:20px;font-size:14.5px;display:grid;gap:4px">
+        <li><b>Pillar 1 · Requirements Analysis</b>: อ่าน ticket → วิเคราะห์ requirement → หา gap/risk → ได้ Discovery Report (Excel)</li>
+        <li><b>Pillar 2 · Test Design</b>: อ่าน requirement → ออกแบบ test case → กำหนด priority/automation → ได้ Test Cases (Excel)</li>
+        <li><b>Flow</b>: <code>Ticket → P1 (วิเคราะห์) → P2 (ออกแบบ TC)</code> · Trigger: <code>P1 {ticket}</code> / <code>P2 {ticket}</code></li>
+      </ul>
+      <figure><img src="files/discord/05-call-pillar-1.png" alt="Thread ใน Discord ที่พิมพ์ @FAH Pillar 1 และ FAH ตอบกลับขอ ticket key, Jira URL หรือไฟล์รายการ ticket" width="1166" height="994" loading="lazy" style="max-width:100%;height:auto;border-radius:8px"><figcaption>ตัวอย่าง: เรียก Pillar 1 แล้ว FAH ถามว่าจะวิเคราะห์ ticket ไหน</figcaption></figure>
+      <figure><img src="files/discord/06-pillar-1-2-flow.png" alt="FAH อธิบาย Pillar 1 Requirements Analysis และ Pillar 2 Test Design พร้อม flow และ trigger P1 {ticket} / P2 {ticket}" width="966" height="720" loading="lazy" style="max-width:100%;height:auto;border-radius:8px"><figcaption>FAH อธิบายการทำงานของ Pillar 1 และ 2</figcaption></figure></div>
+  </div>
+  <h3 style="font-size:18px;margin-top:22px">📥 ดาวน์โหลด Skill</h3>
+  <p class="muted" style="margin:0 0 10px;font-size:14.5px">skill ที่ใช้ใน Workshop และที่ต่อยอดต่อ · ดาวน์โหลด zip ไปติดตั้ง หรือเปิด SKILL.md อ่านเนื้อหาก่อน</p>
+  <div class="dl-bar" id="dl-more-skills">
+    <div class="dl-group"><span class="gh"><i class="sw plan"></i><code>uat-test-lead</code> <small>· UAT Test Lead พาทำ 1 story ทีละ 5 ขั้น: Test Plan → Test Design → Coverage Check → CR Impact → Data Prep · ทุกขั้นได้ไฟล์ Excel</small></span>
+      <div class="dl-list"><a class="dl-btn" href="files/skills/uat-test-lead.zip" download>⬇ uat-test-lead.zip <small>· skill สำหรับติดตั้ง</small></a><a class="dl-btn" href="files/skills/uat-test-lead-SKILL.md" target="_blank" rel="noopener" title="เปิดอ่าน SKILL.md ในแท็บใหม่"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:2px"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>SKILL.md <small>· อ่านเนื้อหา skill</small></a></div>
+      <p class="muted" style="font-size:13.5px;margin:0">ติดตั้งใน Claude Code: แตก zip ไว้ที่ <code>~/.claude/skills/</code> (จะได้ <code>~/.claude/skills/uat-test-lead/SKILL.md</code>) · ถ้าใช้ผ่าน @FAH ใน Discord ไม่ต้องติดตั้ง</p></div>
+    <div class="dl-group"><span class="gh"><i class="sw exec"></i><code>maestro-tc-writer-executer</code> <small>· เขียนและรัน Maestro UI test · prompt ขั้น 4 + template + lint / run / report script</small></span>
+      <div class="dl-list"><a class="dl-btn" href="files/skills/maestro-tc-writer-executer.zip" download>⬇ maestro-tc-writer-executer.zip <small>· skill สำหรับติดตั้ง</small></a><a class="dl-btn" href="files/skills/maestro-tc-writer-executer-SKILL.md" target="_blank" rel="noopener" title="เปิดอ่าน SKILL.md ในแท็บใหม่"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:2px"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>SKILL.md <small>· อ่านเนื้อหา skill</small></a></div>
+      <p class="muted" style="font-size:13.5px;margin:0">ติดตั้งใน Claude Code: แตก zip ไว้ที่ <code>~/.claude/skills/</code> (จะได้ <code>~/.claude/skills/maestro-tc-writer-executer/SKILL.md</code>) · ต้องมี Maestro CLI, Python 3 + <code>pyyaml</code> <code>openpyxl</code></p></div>
+    <div class="dl-group"><span class="gh"><i class="sw defect"></i><code>uat-defect-docx</code> <small>· ร่าง UAT Defect เป็น .docx จากผลรันที่ Fail (Maestro หรือ adhoc) · 1 defect ต่อ 1 ไฟล์ ฝัง screenshot + TriageSummary</small></span>
+      <div class="dl-list"><a class="dl-btn" href="files/skills/uat-defect-docx.zip" download>⬇ uat-defect-docx.zip <small>· skill สำหรับติดตั้ง</small></a><a class="dl-btn" href="files/skills/uat-defect-docx-SKILL.md" target="_blank" rel="noopener" title="เปิดอ่าน SKILL.md ในแท็บใหม่"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:2px"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>SKILL.md <small>· อ่านเนื้อหา skill</small></a></div>
+      <p class="muted" style="font-size:13.5px;margin:0">ติดตั้งใน Claude Code: แตก zip ไว้ที่ <code>~/.claude/skills/</code> (จะได้ <code>~/.claude/skills/uat-defect-docx/SKILL.md</code>) · ต้องมี Node.js + npm <code>docx</code> · ได้แค่ร่าง defect ให้คนตรวจ ไม่ log ใน Jira เอง</p></div>
+    <div class="dl-group"><span class="gh"><i class="sw report"></i><code>uat-progress-email-draft</code> <small>· ร่างเมล UAT Progress / Regression เป็น .docx จาก Daily Report workbook</small></span>
+      <div class="dl-list"><a class="dl-btn" href="files/skills/uat-progress-email-draft.zip" download>⬇ uat-progress-email-draft.zip <small>· skill สำหรับติดตั้ง</small></a><a class="dl-btn" href="files/skills/uat-progress-email-draft-SKILL.md" target="_blank" rel="noopener" title="เปิดอ่าน SKILL.md ในแท็บใหม่"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-right:2px"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>SKILL.md <small>· อ่านเนื้อหา skill</small></a></div>
+      <p class="muted" style="margin:0;font-size:13.5px">ใช้คู่กับ template UAT_Daily_Report_v2 / UAT_Regression_Report_v1 (ขั้น 6) · ต้องมี Python 3 + openpyxl · ได้แค่ร่างเมลให้ lead ตรวจ ไม่ส่งเมลเอง · ใส่ To/Cc/ลายเซ็นใน <span class="mono">assets/email_config.json</span> ก่อนใช้งานจริง</p></div>
+  </div>
+  <h3 style="font-size:18px;margin-top:22px">🏛️ AI Agent Library ขององค์กร</h3>
+  <p class="muted" style="margin:0 0 10px;font-size:14.5px">อยากได้ skill เพิ่ม ไปหาที่นี่ก่อนเขียนเอง · รวม Agent และ Skill ที่ทีมต่าง ๆ ในองค์กรสร้างไว้ ค้นหาได้ เลือกใช้ได้ทันที</p>
+  <div class="dl-bar" id="ai-agent-library">
+    <div class="dl-list"><a class="dl-btn" href="https://wolfy-ai-library.web.app/" target="_blank" rel="noopener">↗ wolfy-ai-library.web.app <small>· เปิด AI Agent Library</small></a></div>
+    <ul style="margin:0;padding-left:20px;font-size:14.5px;display:grid;gap:4px">
+      <li><b>ค้นหา</b> ด้วยชื่อ, owner, คำอธิบาย, ความสามารถ หรือ role (<code>⌘K</code>) · หรือกรองตามกลุ่มงาน เช่น <b>Quality › QA</b> และตาม <b>SDLC Stage</b> เช่น Test, Deployment</li>
+      <li><b>อ่านการ์ด</b>: <b>T1 Skill</b> = skill เดี่ยว · <b>T2 Agent</b> = agent ที่รวมหลายความสามารถ · สถานะ <b>Ready to Use</b> ใช้ได้เลย / <b>In Progress</b> กำลังพัฒนา · ดูดาว รีวิว และจำนวนครั้งที่ใช้ ประกอบการเลือก</li>
+      <li><b>ตัวอย่างสำหรับ QA</b>: <code>uat-test-case-generator</code> (TCM + TC ตาม ISTQB เป็น Excel) · <code>uat-requirement-analysis</code> (รีวิว Jira story + Figma หา requirement gap) · <code>Gherkin style</code> · <code>Test Data Builder</code></li>
+      <li><b>มี skill ดีของทีมเอง</b> ส่งขึ้น Library ให้ทีมอื่นใช้ต่อ และดูภาพรวมการใช้ AI ได้ที่แท็บ <b>SDLC AI Adoption</b> / <b>Dashboard</b></li>
+    </ul>
+    <figure style="margin:0"><img src="files/library/ai-agent-library.webp" alt="หน้า AI Agent Library แสดงการ์ด skill ของทีม PQA และ Talent Team พร้อมเมนูกรองตามกลุ่มงานและ SDLC Stage" width="2000" height="1299" loading="lazy" style="max-width:100%;height:auto;border-radius:8px;border:1px solid var(--line)"><figcaption class="muted" style="font-size:13px">ตัวอย่าง: หมวด QA มี skill ของทีม PQA ที่พร้อมใช้ เช่น uat-test-case-generator, uat-requirement-analysis</figcaption></figure>
+  </div>
+</section>
+
+<section id="s6">
+  <div class="head"><span class="step">11:35–11:45 (10 นาที)</span><h2>Team Goal</h2></div>
+  <div class="buckets">
+    <div class="bucket now"><span class="k">1 · ใช้ AI ได้ทันที</span><h3>เริ่มได้เลย</h3><p>เขียน • เป้าหมาย • นิยามความสำเร็จ</p></div>
+    <div class="bucket wait"><span class="k">2 · ใช้ AI ได้ แต่รอ ...</span><h3>รอบางอย่าง</h3><p>เช่น รอสิทธิ์ tool, รอ API, รอ data ที่ปลอดภัย</p></div>
+    <div class="bucket need"><span class="k">3 · ใช้ AI จะสำเร็จ ต้องมี ...</span><h3>ต้องมีของใหม่</h3><p>New tools · New process · ทักษะ</p></div>
+    <div class="bucket human"><span class="k">4 · ใช้คนเท่านั้น</span><h3>ใช้ AI ไม่ได้</h3><p>เช่น face scan / OTP บนเครื่องจริง, sign-off, ตัดสิน Pass / Fail</p></div>
+  </div>
+  <h3>AI Co-Creator TO-BE · Task summary</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>กลุ่มงาน UAT</th><th>AS-IS</th><th>TO-BE: AI ทำ</th><th>คนยังต้องทำ</th></tr></thead>
+    <tbody>
+      <tr><td><i class="sw plan"></i> <b>1. Test Planning</b></td><td>อ่าน requirement, ประเมิน effort, เขียน Test Plan</td><td>ดึง Jira story มาวิเคราะห์ หา requirement gap แล้วร่าง Test Plan พร้อมประเมิน effort และลำดับการทดสอบ</td><td>ตกลง scope และ priority</td></tr>
+      <tr><td><i class="sw design"></i> <b>2. Test Case Design</b></td><td>เขียน TCM และ TC ทีละข้อใน Excel</td><td>สร้าง TCM/TC จาก story, AC และ Figma flow รวมถึงตรวจ coverage</td><td>review และเติม case เชิงธุรกิจ</td></tr>
+      <tr><td><i class="sw data"></i> <b>3. Test Data Prep</b></td><td>เตรียมข้อมูลทดสอบด้วยมือ</td><td>สร้างชุด data ตามเงื่อนไขใน TC</td><td>ยืนยันว่า data ใช้ได้จริง</td></tr>
+      <tr><td><i class="sw exec"></i> <b>4. Execution (UAT / Regression)</b></td><td>กดทดสอบตาม script บันทึกผล และแคปหน้าจอ</td><td>รัน regression ซ้ำ ๆ ผ่าน browser, mobile automation และเก็บ evidence</td><td>ทำ exploratory test และ sign-off</td></tr>
+      <tr><td><i class="sw defect"></i> <b>5. Defect Management</b></td><td>เขียน bug, ติดตามสถานะ, retest</td><td>ร่าง defect พร้อมขั้นตอนทำซ้ำ, จัดกลุ่ม bug ซ้ำ, ติดตามสถานะใน Jira</td><td>ตัดสิน severity และคุยกับ dev</td></tr>
+      <tr><td><i class="sw report"></i> <b>6. Test Reporting</b></td><td>ดึงตัวเลขจาก Zephyr มาทำ Daily Report และ Dashboard</td><td>ดึง progress อัตโนมัติ แล้วเติม template และ dashboard ให้ทุกวัน</td><td>อธิบายความเสี่ยงให้ผู้บริหาร</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tbl"><table>
+    <thead><tr><th>Follow-up</th><th>รายละเอียด</th></tr></thead>
+    <tbody>
+      <tr><td>ทุก 2 สัปดาห์</td><td>Team goal check-in 15 นาที</td></tr>
+      <tr><td>จบ release ถัดไป</td><td>แต่ละคนเล่าผล 1 นาที (ได้เวลาคืนกี่ MD, prompt ที่ใช้ได้ผล) แล้วเก็บ prompt เข้า library</td></tr>
+      <tr><td>สัปดาห์ 4–6</td><td>Show &amp; tell แล้วตัดสินใจว่าจะ scale, pivot หรือ stop</td></tr>
+      <tr><td>ตัวชี้วัด</td><td>MD ที่ประหยัดได้ต่อกลุ่ม task เทียบ baseline timesheet ม.ค.–มิ.ย. 2026 · % ของ AI draft ที่ใช้ได้ · defect leak · จำนวน prompt ใน library</td></tr>
+    </tbody>
+  </table></div>
+  <div class="panel" id="homework" style="display:grid;gap:14px;margin-top:8px">
+    <div><p class="eyebrow">การบ้าน · ฝากไปคิด</p><h3>Brainstorm: Discuss Test Tasks</h3>
+    <p class="muted" style="font-size:14.5px">ไม่ต้องทำในห้อง ฝากกลับไปคิดต่อจาก Team Goal · ใช้ 6 activity จากข้อ 2 เป็นตัวตั้ง แล้วเอามาคุยกันใน check-in รอบถัดไป</p></div>
+    <div class="grid2">
+      <div class="template">
+        <h3>สิ่งที่ฝากคิด</h3>
+        <div class="field"><span class="k">Test Activity &amp; Task</span><span class="v checks"><label><input type="checkbox"> 1 Plan</label><label><input type="checkbox"> 2 Design</label><label><input type="checkbox"> 3 Prep</label><label><input type="checkbox"> 4 Execution</label><label><input type="checkbox"> 5 Defect</label><label><input type="checkbox"> 6 Report</label></span></div>
+        <div class="field"><span class="k">Task ที่น่าปรับปรุงให้มีประสิทธิภาพเพิ่มขึ้น</span><span class="v">________________</span></div>
+        <div class="field"><span class="k">วิธีการวัดผล</span><span class="v">________________</span></div>
+        <div class="field"><span class="k">จะทำงานมีประสิทธิภาพมากขึ้น ถ้า ...</span><span class="v">________________</span></div>
+      </div>
+      <div class="card" style="gap:10px"><h3>คำถามชวนคิด</h3><ul>
+        <li>Fact vs. Reality ข้อมูล OS Timesheet สอดคล้องกับความจริงไหม?</li>
+        <li>สามารถเพิ่มหัวข้อที่ Lead PQA เป็นคนทำ และอยากปรับปรุงด้วยได้</li>
+        <li>เลือก 3-5 Tasks ที่น่าปรับปรุงประสิทธิภาพที่สุด</li>
+        <li>ไอเดียที่ปรับปรุงประสิทธิภาพการทำงาน</li>
+        <li>เสนอการวัดผล</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="guardrails">
+  <div class="head"><span class="step">กติกา</span><h2>Guardrails ที่ใช้กับทุก pilot</h2></div>
+  <div class="grid2">
+    <div class="card"><h3>ใช้เฉพาะ AI tool ที่องค์กรอนุมัติ</h3><p class="muted" style="font-size:14.5px">Enterprise tenant ที่ไม่นำข้อมูลไป train ตามแนวทาง AI Risk Management ของ ธปท. (ก.ย. 2025)</p></div>
+    <div class="card"><h3>ห้ามใส่ PII เลขบัญชี หรือข้อมูล production ใน prompt</h3><p class="muted" style="font-size:14.5px">ใช้ข้อมูลที่ mask แล้วหรือ synthetic เท่านั้น (PDPA)</p></div>
+    <div class="card"><h3>คนรีวิวและอนุมัติงานทุกชิ้นที่ AI ทำ</h3><p class="muted" style="font-size:14.5px">ติดป้าย AI-assisted · tester เป็นผู้ตัดสิน Pass / Fail</p></div>
+    <div class="card"><h3>รักษา traceability</h3><p class="muted" style="font-size:14.5px">requirement → TC → execution → defect ห้ามให้ AI ทำให้ link ขาด</p></div>
+    <div class="card"><h3>Prompt library กลาง และ log การใช้ AI</h3><p class="muted" style="font-size:14.5px">แชร์สิ่งที่ใช้ได้ผล (เพิ่ม prompt ใน repo นี้ได้) และเก็บไว้สำหรับ audit</p></div>
+  </div>
+</section>
+
+<section id="cheatsheet">
+  <div class="head"><span class="step">Cheatsheet · Backup</span><h2>ใช้ต่อหลัง workshop</h2></div>
+  <details class="more"><summary>Template B · AI Use-Case card + Dot voting 2×2</summary><div class="inner">
+    <div class="grid2">
+      <div class="template">
+        <p class="eyebrow">Template B · AI Use-Case card · กลุ่มละ 2–3 ใบ</p>
+        <div class="field"><span class="k">Activity / กลุ่ม task</span><span class="v">Test Design · สร้าง TC</span></div>
+        <div class="field"><span class="k">Pain ตอนนี้</span><span class="v">เขียน TC มือจาก BRD</span></div>
+        <div class="field"><span class="k">เวลาที่ใช้</span><span class="v">~6 ชม./release/คน</span></div>
+        <div class="field"><span class="k">ไอเดีย AI (โหมด)</span><span class="v">AI ร่าง TC, tester รีวิว</span></div>
+        <div class="field"><span class="k">ความอ่อนไหวข้อมูล</span><span class="v">Low / Med / High</span></div>
+        <div class="field"><span class="k">สิ่งที่คนต้องตรวจ</span><span class="v">expected result ตรง business rule</span></div>
+        <div class="field"><span class="k">ประโยชน์ / Owner</span><span class="v">ลดเวลา design ~40% · ____</span></div>
+      </div>
+      <div class="card" style="gap:12px"><h3>Dot voting → 2×2</h3>
+        <p style="font-size:14.5px">คนละ 3 จุด โหวตเงียบพร้อมกัน · เกณฑ์: <b>ประหยัดเวลาได้มาก</b> · <b>เกิดบ่อย</b> · <b>ข้อมูลปลอดภัย</b></p>
+        <div class="matrix" role="img" aria-label="Impact Effort matrix"><span class="yl">IMPACT ↑</span>
+          <div class="cell win"><b>Quick wins</b><p>Impact สูง · Effort ต่ำ → เลือก pilot</p></div>
+          <div class="cell"><b>Strategic</b><p>Impact สูง · Effort สูง → roadmap</p></div>
+          <div class="cell"><b>Self-serve</b><p>Impact ต่ำ · Effort ต่ำ → ลองเอง</p></div>
+          <div class="cell"><b>Drop</b><p>Impact ต่ำ · Effort สูง</p></div><span class="xl">EFFORT →</span></div>
+        <p class="muted" style="font-size:13.5px">การ์ดที่ข้อมูลเป็น High ใส่กรอบแดง ต้องผ่าน security ก่อน pilot</p></div>
+    </div></div></details>
+  <details class="more"><summary>Handout #1 · Individual goal</summary><div class="inner">
+    <div class="template col">
+      <div class="field"><span class="k">Test Activity</span><span class="v">Plan · Design · Prep · Execution · Defect · Report</span></div>
+      <div class="field"><span class="k">งานที่ใช้เวลาเยอะที่สุด</span><span class="v">________</span></div>
+      <div class="field"><span class="k">ลักษณะงานเป็นอย่างไร</span><span class="v">________</span></div>
+      <div class="field"><span class="k">จะทำงานมีประสิทธิภาพมากขึ้น ถ้า ...</span><span class="v">________</span></div>
+      <div class="field"><span class="k">อธิบายแนวทางการทำงานแบบใหม่</span><span class="v">________</span></div>
+      <div class="field"><span class="k">เพื่อให้สำเร็จต้องมีอะไรใหม่</span><span class="v">☐ New tools ☐ New process ☐ Other ____</span></div>
+      <div class="field"><span class="k">ลักษณะการใช้ AI</span><span class="v">☐ One-time implementation ☐ Everyday use</span></div>
+    </div></div></details>
+  
+</section>
+
+<footer>Playbook v3 · พ.ย. 2026 · รวมเนื้อหาจาก Playbook v2 กับสไลด์ Workshop v2 ล่าสุด · ไฟล์ input/ตัวอย่างทั้งหมดเป็น mock (MOCK-101) ไม่มีข้อมูลลูกค้า ชื่อคน หรือลิงก์ภายใน</footer>
+</div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function(){
+  var root=document.documentElement, store={get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+  var toast=document.getElementById('toast'),tt;
+  function say(m){toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(function(){toast.classList.remove('show')},1600);}
+  function legacy(s){
+    return new Promise(function(ok,no){var ta=document.createElement('textarea');ta.value=s;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+      try{document.execCommand('copy')?ok():no()}catch(e){no(e)}document.body.removeChild(ta);});}
+  function copyText(s){
+    if(navigator.clipboard&&window.isSecureContext) return navigator.clipboard.writeText(s).catch(function(){return legacy(s)});
+    return legacy(s);}
+  document.querySelectorAll('.copy').forEach(function(b){b.addEventListener('click',function(){
+    var pre=document.getElementById(b.dataset.target);
+    copyText(pre.textContent).then(function(){b.textContent='Copied ✓';b.classList.add('ok');say('Copy prompt แล้ว วางใน Claude หรือ Fah ได้เลย');
+      setTimeout(function(){b.textContent='Copy prompt';b.classList.remove('ok')},1800);},function(){
+      var r=document.createRange();r.selectNodeContents(pre);var s=getSelection();s.removeAllRanges();s.addRange(r);say('เลือกข้อความให้แล้ว กด Ctrl/⌘+C');});});});
+
+  // section nav: active state + smooth scroll
+  var navLinks=[].slice.call(document.querySelectorAll('#sideNav a')),secs=navLinks.map(function(a){return document.getElementById(a.dataset.sec)}),lock=0;
+  function setActive(id){navLinks.forEach(function(a){var on=a.dataset.sec===id;a.classList.toggle('active',on);if(on){a.setAttribute('aria-current','true');
+    if(getComputedStyle(a).display==='flex'&&window.innerWidth<=1000)a.scrollIntoView({inline:'center',block:'nearest'})}else a.removeAttribute('aria-current')})}
+  navLinks.forEach(function(a){a.addEventListener('click',function(ev){ev.preventDefault();var t=document.getElementById(a.dataset.sec);
+    setActive(a.dataset.sec);lock=Date.now()+900;t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+    history.replaceState(null,'','#'+a.dataset.sec);a.focus({preventScroll:true});});});
+  function spy(){if(Date.now()<lock)return;var y=window.innerHeight*0.3,cur=secs[0].id;
+    secs.forEach(function(sx){if(sx.getBoundingClientRect().top<=y)cur=sx.id});
+    if(window.innerHeight+window.scrollY>=document.documentElement.scrollHeight-4)cur=secs[secs.length-1].id;setActive(cur);}
+  window.addEventListener('scroll',spy,{passive:true});spy();
+  // stepper
+  var tabs=[].slice.call(document.querySelectorAll('.ws-tabs [role=tab]')),panels=tabs.map(function(t){return document.getElementById(t.getAttribute('aria-controls'))});
+  var prev=document.getElementById('wsPrev'),next=document.getElementById('wsNext'),cur=0;
+  function show(i,focus){cur=i;tabs.forEach(function(t,j){t.setAttribute('aria-selected',j===i?'true':'false');t.tabIndex=j===i?0:-1;panels[j].hidden=j!==i;});
+    prev.disabled=i===0;next.disabled=i===tabs.length-1;if(focus)tabs[i].focus();}
+  tabs.forEach(function(t,i){t.addEventListener('click',function(){show(i);history.replaceState(null,'','#'+panels[i].id)});
+    t.addEventListener('keydown',function(ev){if(ev.key==='ArrowRight'){show((i+1)%tabs.length,true)}else if(ev.key==='ArrowLeft'){show((i-1+tabs.length)%tabs.length,true)}});});
+  prev.addEventListener('click',function(){if(cur>0){show(cur-1);tabs[cur].scrollIntoView({block:'nearest'})}});
+  next.addEventListener('click',function(){if(cur<tabs.length-1){show(cur+1);tabs[cur].scrollIntoView({block:'nearest'})}});
+  var h=location.hash.slice(1),hi=panels.findIndex(function(p){return p.id===h});show(hi>=0?hi:0);
+  if(hi>=0) setTimeout(function(){document.getElementById('s5').scrollIntoView();setActive('s5')},50);
+  // checklist
+  function refresh(p,i){var cs=p.querySelectorAll('input[type=checkbox]'),all=[].every.call(cs,function(c){return c.checked});
+    tabs[i].classList.toggle('done',all);p.querySelector('.done-msg').hidden=!all;}
+  panels.forEach(function(p,i){p.querySelectorAll('input[type=checkbox]').forEach(function(c){
+    c.checked=store.get('pb-'+c.dataset.k)==='1';c.addEventListener('change',function(){store.set('pb-'+c.dataset.k,c.checked?'1':'0');refresh(p,i)});});refresh(p,i);});
+  // timer
+  var tv=document.getElementById('tval');if(tv){var go=document.getElementById('tgo'),total=900,left=900,iv=null;
+  function fmt(s){var a=Math.abs(s);return (s<0?'-':'')+Math.floor(a/60)+':'+('0'+a%60).slice(-2)}
+  function draw(){tv.textContent=fmt(left);tv.classList.toggle('over',left<=0)}
+  function stop(){clearInterval(iv);iv=null;go.textContent='Start'}
+  go.addEventListener('click',function(){if(iv){stop();return}go.textContent='Pause';iv=setInterval(function(){left--;draw();if(left===0)say('หมดเวลา!')},1000)});
+  document.getElementById('treset').addEventListener('click',function(){stop();left=total;draw()});
+  document.querySelectorAll('#timer [data-min]').forEach(function(b){b.addEventListener('click',function(){stop();total=left=+b.dataset.min*60;draw()})});}
+})();
+</script>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="ดูรูปเต็มจอ"><button type="button" aria-label="ปิด">×</button><img alt=""></div>
+<script>
+(()=>{const lb=document.getElementById('lb'),im=lb.querySelector('img');
+document.querySelectorAll('#prompt-skill figure img').forEach(i=>{i.title='คลิกเพื่อดูเต็มจอ';i.tabIndex=0;
+const o=()=>{im.src=i.src;im.alt=i.alt;lb.classList.add('open')};i.addEventListener('click',o);i.addEventListener('keydown',e=>{if(e.key==='Enter')o()})});
+const c=()=>lb.classList.remove('open');lb.addEventListener('click',c);document.addEventListener('keydown',e=>{if(e.key==='Escape')c()});})();
+</script>
+</body>
+</html>

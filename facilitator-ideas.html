@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="th" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>ไอเดียตั้งต้นของแต่ละ Activity · Facilitator · UAT × AI Co-Creator</title>
+<meta name="description" content="คู่มือ workshop UAT × AI Co-Creator พร้อม prompt ให้ copy ไปลองใช้ทีละขั้น">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: single reading column (~760px) that follows the workshop run-of-show; data blocks and tables widen to 980px. */
+:root{
+  --bg:#F5F6F4; --surface:#FFFFFF; --sunk:#ECEEEA; --fg:#1C2321; --muted:#5B6662; --line:#D5DAD5;
+  --accent:#0E6B5C; --accent-soft:#DCEFE9; --warn:#A8481F; --warn-soft:#F8E6DC;
+  --c-plan:#5B6FC9; --c-design:#2A9686; --c-data:#DDB04A; --c-exec:#A9411D; --c-reg:#F0BBA2; --c-defect:#5A3283; --c-report:#8C99A4;
+  --f-display:"Bai Jamjuree","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121715; --surface:#1A201E; --sunk:#222a27; --fg:#E6ECE9; --muted:#9AA7A2; --line:#2F3A36;
+  --accent:#5CC9B2; --accent-soft:#183A33; --warn:#F09A72; --warn-soft:#3A241B;
+  --c-plan:#8A9BEA; --c-design:#4CC2B0; --c-data:#E3B758; --c-exec:#E7794F; --c-reg:#F2B79C; --c-defect:#B48AD8; --c-report:#9AABB8;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121715; --surface:#1A201E; --sunk:#222a27; --fg:#E6ECE9; --muted:#9AA7A2; --line:#2F3A36;
+  --accent:#5CC9B2; --accent-soft:#183A33; --warn:#F09A72; --warn-soft:#3A241B;
+  --c-plan:#8A9BEA; --c-design:#4CC2B0; --c-data:#E3B758; --c-exec:#E7794F; --c-reg:#F2B79C; --c-defect:#B48AD8; --c-report:#9AABB8;
+  color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.7;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:980px;margin:0 auto}
+.col{max-width:760px}
+h1,h2,h3{font-family:var(--f-display);line-height:1.25;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,44px);font-weight:700}
+h2{font-size:clamp(23px,3.2vw,29px);font-weight:700}
+h3{font-size:18px;font-weight:600}
+p{margin:0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.muted{color:var(--muted)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+header.top{padding-block:48px 28px;border-bottom:1px solid var(--line);display:grid;gap:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.meta b{color:var(--fg);font-weight:500}
+.draft{display:inline-block;font-family:var(--f-mono);font-size:12px;padding:2px 8px;border:1px solid var(--warn);color:var(--warn);border-radius:4px;letter-spacing:.06em}
+
+.thesis{margin-top:28px;display:grid;gap:14px}
+.thesis .big{font-family:var(--f-display);font-size:clamp(20px,2.8vw,25px);font-weight:600;line-height:1.45}
+.thesis .big em{font-style:normal;color:var(--c-exec)}
+.thesis .big strong{color:var(--accent)}
+
+nav.toc{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px}
+nav.toc a{font-size:14px;text-decoration:none;color:var(--fg);background:var(--surface);border:1px solid var(--line);padding:4px 10px;border-radius:999px}
+nav.toc a:hover{border-color:var(--accent)}
+
+section{padding-block:48px 8px;display:grid;gap:18px}
+section > .head{display:grid;gap:6px}
+.step{font-family:var(--f-mono);font-size:13px;color:var(--accent);font-weight:500}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.say{border-left:3px solid var(--accent);background:var(--accent-soft);padding:12px 16px;border-radius:0 8px 8px 0;display:grid;gap:6px}
+.say .q{font-weight:500}
+.say .en{color:var(--muted);font-size:14px}
+.note{border-left:3px solid var(--warn);background:var(--warn-soft);padding:12px 16px;border-radius:0 8px 8px 0;font-size:15px}
+
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--f-mono);font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--sunk)}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.time{font-family:var(--f-mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hl{color:var(--warn);font-weight:600}
+.pgroup{display:grid;gap:14px}
+.pg-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
+.pg-head .mono{font-size:12.5px}
+.pgroup .callouts{margin-top:4px}
+.pgroup .callout{background:var(--bg)}
+.pgroup .callout .n{font-size:19px}
+.stack-row.ref .lbl{font-weight:500;color:var(--muted)}
+.stack-row.ref .stack{height:22px}
+.stack-row.apptot{padding-bottom:14px;border-bottom:1px dashed var(--line)}
+.stack-row.small{opacity:.55}
+.pgroup .stack-row{grid-template-columns:200px 1fr}
+@media (max-width:640px){.pgroup .stack-row{grid-template-columns:1fr;gap:4px}}
+
+/* legend + bars */
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:14px;border-radius:2px;display:inline-block;vertical-align:-2px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
+/* Each activity = color + its own texture, so charts still separate when printed in black & white */
+.plan,.design,.data,.exec,.reg,.defect,.report{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.plan{background-color:var(--c-plan);background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 5px)}
+.design{background-color:var(--c-design);background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 6px)}
+.data{background-color:var(--c-data);background-image:radial-gradient(rgba(0,0,0,.4) 1.1px,transparent 1.4px);background-size:5px 5px}
+.exec{background-color:var(--c-exec)}
+.reg{background-color:var(--c-reg)}
+.defect{background-color:var(--c-defect);background-image:repeating-linear-gradient(-45deg,rgba(255,255,255,.45) 0 1.5px,transparent 1.5px 6px),repeating-linear-gradient(45deg,rgba(255,255,255,.45) 0 1.5px,transparent 1.5px 6px)}
+.report{background-color:var(--c-report);background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.5) 0 1.5px,transparent 1.5px 5px)}
+.stack i{text-shadow:0 0 3px rgba(0,0,0,.75)}
+.stack i.reg,.stack i.data{text-shadow:0 0 3px rgba(255,255,255,.9)}
+
+.cmp{display:grid;gap:14px}
+.cmp-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.cmp-row .lbl{font-size:14.5px;font-weight:500}
+.cmp-bars{display:grid;gap:4px;min-width:0}
+.bar-line{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.bar-line .b{height:12px;border-radius:2px}
+.bar-line .b.stated{background:transparent;border:1.5px dashed var(--muted)}
+.bar-line .v{color:var(--muted);white-space:nowrap}
+.bar-line .v b{color:var(--fg);font-weight:500}
+.axis{display:grid;grid-template-columns:150px 1fr;gap:12px;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.axis .ticks{display:flex;justify-content:space-between}
+
+.scale-track{min-width:0;border-left:1px solid var(--line);background:linear-gradient(90deg,transparent calc(33.333% - 1px),var(--line) 0 33.333%,transparent 0 calc(66.667% - 1px),var(--line) 0 66.667%,transparent 0 calc(100% - 1px),var(--line) 0)}
+.scale-track .stack{border-radius:0 4px 4px 0}
+.scale-axis{position:relative;height:14px;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
+.scale-axis span{position:absolute;transform:translateX(-50%)}
+.scale-axis span:first-child{transform:none}
+.scale-axis span:last-child{transform:translateX(-100%)}
+.axis-row{margin-bottom:-6px}
+.stack-list{display:grid;gap:14px}
+.stack-row{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center}
+.stack-row .lbl{font-weight:600;font-size:15px;line-height:1.3}
+.stack-row .lbl small b{color:var(--fg);font-weight:500}
+.stack-row .lbl small{display:block;font-family:var(--f-mono);font-weight:400;font-size:12px;color:var(--muted)}
+.stack{display:flex;height:34px;border-radius:4px;overflow:hidden;min-width:0;gap:1px;background:var(--surface)}
+.stack i{display:flex;align-items:center;justify-content:center;font-style:normal;font-family:var(--f-mono);font-size:11.5px;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden}
+.stack i.reg,.stack i.data{color:#1C2321}
+
+.callouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px}
+.callout{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px;align-content:start}
+.callout .n{font-family:var(--f-display);font-size:26px;font-weight:700;line-height:1.1}
+.callout p{font-size:14px;color:var(--muted)}
+.callout .act{font-family:var(--f-display);font-size:14px;font-weight:700;letter-spacing:.02em}
+.callout .md{font-family:var(--f-mono);font-size:13px;color:var(--fg);font-variant-numeric:tabular-nums}
+
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:10px;align-content:start;min-width:0}
+.card h3{display:flex;align-items:center;gap:8px}
+.card h3 .pct{margin-left:auto;font-family:var(--f-mono);font-size:13px;color:var(--muted);font-weight:400}
+.card ul{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14.5px}
+.card .ts li{font-family:var(--f-mono);font-size:12.5px;line-height:1.55}
+
+.grp{display:grid;gap:10px}
+.grp-row{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:baseline}
+.grp-row .gn{font-size:14.5px;font-weight:500}
+.grp-row .gv{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.grp-row .gv b{color:var(--fg);font-weight:500}
+.grp-row .gb{grid-column:1/-1;height:6px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.grp-row .gb span{display:block;height:100%}
+.grp-row .ge{grid-column:1/-1;font-family:var(--f-mono);font-size:12px;color:var(--muted);line-height:1.5}
+.grp-row.focus{background:var(--warn-soft);border-radius:6px;padding:6px 8px;margin-inline:-8px}
+.grp-row.focus .gn{color:var(--warn)}
+.uc{display:grid;gap:10px}
+.uc-item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding-block:10px;border-top:1px solid var(--line)}
+.uc-item:first-of-type{border-top:0;padding-top:0}
+.uc-item .t{font-weight:500;font-size:15px}
+.uc-item .d{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.uc-item code{font-family:var(--f-mono);font-size:12.5px;background:var(--sunk);padding:1px 5px;border-radius:4px;color:var(--fg)}
+.tag{font-family:var(--f-mono);font-size:11px;padding:2px 8px;border-radius:999px;white-space:nowrap;align-self:start;border:1px solid}
+.tag.qw{color:var(--accent);border-color:var(--accent)}
+.tag.tool{color:var(--c-data);border-color:var(--c-data)}
+.tag.inv{color:var(--c-defect);border-color:var(--c-defect)}
+
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.level{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.level .k{font-family:var(--f-mono);font-size:12px;color:var(--accent)}
+.level p{font-size:14px;color:var(--muted)}
+
+.template{border:1.5px dashed var(--line);border-radius:10px;padding:16px 18px;background:var(--surface);display:grid;gap:10px}
+.field{display:grid;grid-template-columns:170px 1fr;gap:10px;font-size:14.5px;padding-bottom:8px;border-bottom:1px dotted var(--line)}
+.field:last-child{border-bottom:0;padding-bottom:0}
+.field .k{font-weight:500}
+.field .v{color:var(--muted)}
+.field .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px 12px}
+.field .checks label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;white-space:nowrap}
+.field .checks input{width:16px;height:16px;margin:0;accent-color:var(--c-plan,currentColor);cursor:pointer}
+
+.matrix{display:grid;grid-template-columns:28px 1fr 1fr;grid-template-rows:1fr 1fr 24px;gap:8px;max-width:640px}
+.matrix .cell{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);display:grid;gap:4px;align-content:start;min-height:110px}
+.matrix .cell b{font-family:var(--f-display);font-size:16px}
+.matrix .cell p{font-size:13.5px;color:var(--muted)}
+.matrix .cell.win{border-color:var(--accent);background:var(--accent-soft)}
+.matrix .yl{grid-row:1/3;writing-mode:vertical-rl;transform:rotate(180deg);font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:center}
+.matrix .xl{grid-column:2/4;font-family:var(--f-mono);font-size:11px;color:var(--muted);text-align:center}
+
+.pilot{display:grid;gap:8px}
+.pilot .who{font-family:var(--f-mono);font-size:12.5px;color:var(--muted)}
+
+ol.flow{margin:0;padding-left:20px;display:grid;gap:6px}
+.src{font-size:13px;color:var(--muted);display:grid;gap:4px}
+.src a{word-break:break-all}
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+
+
+/* activity flow: input -> work -> output, with AI assist points */
+.fstrip{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:13.5px}
+.fstrip .chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-weight:500}
+.fstrip .ar{color:var(--muted);font-family:var(--f-mono)}
+.fstage{background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.fstage > .fh{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--sunk)}
+.fstage > .fh .no{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.fstage > .fh h3{display:flex;align-items:center;gap:8px}
+.fstage > .fh .pct{margin-left:auto;font-family:var(--f-mono);font-size:13px;color:var(--muted)}
+.fstage > .fh .pct b{color:var(--fg);font-weight:500}
+.fbody{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:0}
+.fbody > div{padding:12px 16px;display:grid;gap:6px;align-content:start;min-width:0}
+.fbody > div + div{border-left:1px solid var(--line)}
+.fbody .k{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.fbody ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:14px}
+.fai{border-top:1px dashed var(--accent);background:var(--accent-soft);padding:12px 16px;display:grid;gap:8px}
+.fai .k{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);font-weight:500}
+.fai-row{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;align-items:baseline;font-size:14px}
+.fai-row .tag{justify-self:start}
+.fai .k.fai-more{margin-top:6px;padding-top:10px;border-top:1px dashed var(--accent)}
+.fhuman{border-top:1px solid var(--line);padding:10px 16px;font-size:14px;display:flex;gap:8px;align-items:baseline}
+.fhuman b{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--warn);font-weight:500;white-space:nowrap}
+.fnext{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);padding:2px 0 2px 22px;position:relative}
+.fnext::before{content:"↓";position:absolute;left:6px;color:var(--accent)}
+.floop{border:1px dashed var(--c-defect);border-radius:10px;padding:12px 16px;font-size:14px;display:grid;gap:4px}
+@media (max-width:760px){
+  .fbody{grid-template-columns:1fr}
+  .fbody > div + div{border-left:0;border-top:1px solid var(--line)}
+}
+
+@media (max-width:640px){
+  .cmp-row,.stack-row,.axis{grid-template-columns:1fr}
+  .axis .pad{display:none}
+  .field{grid-template-columns:1fr;gap:2px}
+  .stack i{font-size:10px}
+}
+
+.co-note{margin:20px 0 -4px;font-size:13.5px}
+/* v3 additions */
+.topbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.theme-btn{margin-left:auto;font:inherit;font-size:13px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.ver{display:inline-block;font-family:var(--f-mono);font-size:12px;padding:2px 8px;border:1px solid var(--accent);color:var(--accent);border-radius:4px;letter-spacing:.06em}
+.agenda td.no{font-family:var(--f-mono);color:var(--accent);white-space:nowrap}
+.agenda tr.brk td{color:var(--muted);background:var(--sunk)}
+.agenda tr.hl td:nth-child(3){font-weight:600}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.vs .card.future{border-color:var(--accent);background:var(--accent-soft)}
+.vs .card ul{font-size:15px}
+.eq{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:12px;align-items:stretch}
+.eq .op{align-self:center;font-family:var(--f-display);font-size:28px;color:var(--muted)}
+.eq .card h3{font-size:20px}
+.eq .card .sub{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.eq .card.co{border-color:var(--accent);background:var(--accent-soft)}
+.eq ul{margin:0;padding-left:18px;display:grid;gap:3px;font-size:14.5px}
+@media (max-width:760px){.vs,.eq{grid-template-columns:1fr}.eq .op{justify-self:center}}
+details.more{border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+details.more > summary{cursor:pointer;padding:12px 16px;font-family:var(--f-display);font-weight:600;list-style:none;display:flex;gap:8px;align-items:center}
+details.more > summary::-webkit-details-marker{display:none}
+details.more > summary::before{content:"▸";color:var(--accent);transition:transform .15s}
+details.more[open] > summary::before{transform:rotate(90deg)}
+details.more > .inner{padding:0 16px 16px;display:grid;gap:14px}
+.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.groups .g{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:12px 14px;display:grid;gap:4px}
+.groups .g b{font-family:var(--f-display)}
+.groups .g span{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.timer{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 16px}
+.timer .t{font-family:var(--f-mono);font-size:32px;font-variant-numeric:tabular-nums;min-width:110px}
+.timer .t.over{color:var(--warn)}
+.timer button{font:inherit;font-size:13.5px;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:4px 12px;cursor:pointer}
+.timer button:hover,.copy:hover,.ws-tabs button:hover{border-color:var(--accent)}
+.timer .lbl{font-size:13.5px;color:var(--muted);margin-right:4px}
+/* workshop stepper */
+.ws-tabs{display:flex;flex-wrap:wrap;gap:6px}
+.ws-tabs button{font:inherit;font-size:14px;display:inline-flex;align-items:center;gap:6px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer}
+.ws-tabs button[aria-selected="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.ws-tabs button small{font-family:var(--f-mono);font-size:11px;color:var(--warn)}
+.ws-tabs .tick{display:none;color:var(--accent);font-weight:700}
+.ws-tabs button.done .tick{display:inline}
+.ws-panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;display:grid;gap:14px}
+.ws-panel[hidden],.done-msg[hidden]{display:none}
+.ws-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.ws-no{width:44px;height:44px;border-radius:10px;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:16px;color:#fff;text-shadow:0 0 3px rgba(0,0,0,.6)}
+.ws-no.data{color:#1C2321;text-shadow:none}
+.ws-tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+.tchip{font-family:var(--f-mono);font-size:12px;border:1px solid var(--line);border-radius:6px;padding:2px 8px;background:var(--sunk)}
+.ws-goal{font-size:15px}
+.ws-goal b{font-family:var(--f-mono);font-size:12px;color:var(--accent);margin-right:6px;letter-spacing:.06em;text-transform:uppercase}
+.ws-flow{display:grid;grid-template-columns:minmax(0,.8fr) auto minmax(0,1.9fr) auto minmax(0,.8fr);gap:10px;align-items:start}
+.ws-plus{align-self:center;font-family:var(--f-display);font-size:24px;color:var(--muted)}
+.ws-box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:6px;align-content:start;min-width:0;background:var(--bg)}
+.ws-box .k,.ws-check .k{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.files{margin:0;padding-left:18px;display:grid;gap:4px;font-size:14px;word-break:break-word}
+.ws-prompt .ph{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.copy{margin-left:auto;font:inherit;font-size:13px;font-weight:500;background:var(--accent);color:#fff;border:1px solid var(--accent);border-radius:999px;padding:4px 14px;cursor:pointer}
+:root[data-theme="dark"] .copy{color:#0b1412}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .copy{color:#0b1412}}
+.copy.ok{background:var(--accent-soft);color:var(--accent)}
+.ws-prompt pre{margin:0;max-height:360px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:"IBM Plex Mono","IBM Plex Sans Thai",ui-monospace,monospace;font-size:13px;line-height:1.6;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:12px}
+.ws-check{border-top:1px dashed var(--line);padding-top:12px;display:grid;gap:6px}
+.ws-check ul{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:14.5px}
+.ws-check label{display:flex;gap:8px;align-items:baseline;cursor:pointer}
+.ws-check input{accent-color:var(--accent);width:16px;height:16px;flex:none;transform:translateY(2px)}
+.ws-check input:checked + span{color:var(--muted);text-decoration:line-through}
+.done-msg{color:var(--accent);font-weight:500;font-size:14px}
+.ws-nav{display:flex;justify-content:space-between;gap:8px}
+.ws-nav button{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:6px 14px;cursor:pointer}
+.ws-nav button:disabled{opacity:.4;cursor:default}
+@media (max-width:900px){.ws-flow{grid-template-columns:1fr}.ws-plus{justify-self:center;line-height:1}}
+.buckets{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.bucket{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--surface);display:grid;gap:6px;align-content:start}
+.bucket .k{font-family:var(--f-mono);font-size:12px}
+.bucket.now{border-color:var(--accent);background:var(--accent-soft)}.bucket.now .k{color:var(--accent)}
+.bucket.wait .k{color:var(--c-data)}.bucket.need .k{color:var(--c-plan)}
+.bucket.human{border-color:var(--warn);background:var(--warn-soft)}.bucket.human .k{color:var(--warn)}
+.bucket p{font-size:14px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:14px;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+
+/* ===== Pastel light theme (always light) ===== */
+:root,:root[data-theme]{
+  --bg:#FBF9F6; --surface:#FFFFFF; --sunk:#F5F2EE; --fg:#2E3138; --muted:#6E727C; --line:#ECE6DF;
+  --accent:#3F8F7C; --accent-soft:#E4F4EE; --warn:#B8683F; --warn-soft:#FDEEE5;
+  --c-plan:#BFC9F5; --c-design:#A9E0D2; --c-data:#F8E3A3; --c-exec:#F5AE96; --c-reg:#FBDCCD; --c-defect:#D4C1EE; --c-report:#CBD6E1;
+  --t-plan:#4A5BB0; --t-design:#2E8574; --t-data:#9A7714; --t-exec:#B4573A; --t-reg:#C0785A; --t-defect:#7550A8; --t-report:#5D6E80;
+  color-scheme:light}
+body{background:linear-gradient(180deg,#FDFBF8 0,#F8F5F1 100%) fixed}
+.plan{background-image:repeating-linear-gradient(0deg,rgba(46,49,56,.13) 0 1.2px,transparent 1.2px 5px)}
+.design{background-image:repeating-linear-gradient(45deg,rgba(46,49,56,.13) 0 1.2px,transparent 1.2px 6px)}
+.data{background-image:radial-gradient(rgba(46,49,56,.22) 1px,transparent 1.3px);background-size:5px 5px}
+.defect{background-image:repeating-linear-gradient(-45deg,rgba(46,49,56,.12) 0 1.2px,transparent 1.2px 6px),repeating-linear-gradient(45deg,rgba(46,49,56,.12) 0 1.2px,transparent 1.2px 6px)}
+.report{background-image:repeating-linear-gradient(90deg,rgba(46,49,56,.13) 0 1.2px,transparent 1.2px 5px)}
+.sw{box-shadow:inset 0 0 0 1px rgba(46,49,56,.18)}
+.stack i,.stack i.reg,.stack i.data{color:#2E3138;text-shadow:0 0 3px rgba(255,255,255,.85)}
+.ws-no,.ws-no.data{color:#2E3138;text-shadow:none}
+/* readable text tones for pastel series colors */
+[style*="color:var(--c-plan)"]{color:var(--t-plan)!important}
+[style*="color:var(--c-design)"]{color:var(--t-design)!important}
+[style*="color:var(--c-data)"]{color:var(--t-data)!important}
+[style*="color:var(--c-exec)"]{color:var(--t-exec)!important}
+[style*="color:var(--c-reg)"]{color:var(--t-reg)!important}
+[style*="color:var(--c-defect)"]{color:var(--t-defect)!important}
+[style*="color:var(--c-report)"]{color:var(--t-report)!important}
+.tag.tool{color:var(--t-data);border-color:var(--c-data);background:#FEF8E6}
+.tag.inv{color:var(--t-defect);border-color:var(--c-defect);background:#F6F0FC}
+.tag.qw{background:var(--accent-soft);border-color:#A9D9C9}
+.thesis .big em{color:var(--t-exec)}
+.bucket.wait .k{color:var(--t-data)}.bucket.need .k{color:var(--t-plan)}
+.bucket.wait{background:#FFFBEF;border-color:var(--c-data)}.bucket.need{background:#F3F5FE;border-color:var(--c-plan)}
+.bucket.now{border-color:#A9D9C9}.bucket.human{border-color:#F3C9B3}
+.floop{border-color:var(--c-defect);background:#FAF6FE}
+.groups .g:nth-child(1){background:#F3F5FE}.groups .g:nth-child(2){background:#EEF9F5}.groups .g:nth-child(3){background:#FFFBEF}
+.groups .g:nth-child(4){background:#FEF2ED}.groups .g:nth-child(5){background:#F8F3FD}.groups .g:nth-child(6){background:#F3F6F9}
+.copy{background:#BFE6D9;border-color:#A2D6C5;color:#1F5C4E}
+.copy:hover{background:#ACDCCB}
+.ws-tabs button[aria-selected="true"]{box-shadow:inset 0 0 0 1px #A2D6C5}
+.say{border-left-color:#8CCBB6}
+.note{border-left-color:#F0B898}
+.panel[style*="border-color:var(--c-exec)"]{border-color:var(--c-exec)!important;background:#FFFAF7}
+.card,.panel,.ws-panel,.tbl,.callout{box-shadow:0 1px 2px rgba(46,49,56,.04),0 4px 14px rgba(46,49,56,.04)}
+th{background:#F7F3EE}
+
+/* left section nav */
+.layout{display:grid;grid-template-columns:220px minmax(0,980px);gap:40px;max-width:1230px;margin:0 auto;align-items:start}
+.layout > .wrap{margin:0;max-width:980px}
+nav.side{position:sticky;top:24px;margin-top:48px;display:grid;gap:2px;max-height:calc(100vh - 48px);overflow:auto;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(46,49,56,.04),0 4px 14px rgba(46,49,56,.04)}
+.side-h{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 10px 8px}
+nav.side a{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--fg);font-size:14.5px;line-height:1.35;padding:8px 10px;border-radius:9px;border:1px solid transparent;transition:background .15s,border-color .15s}
+nav.side a .n{flex:none;width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-family:var(--f-mono);font-size:12px;background:var(--sunk);color:var(--muted)}
+nav.side a:hover{background:var(--sunk)}
+nav.side a .l{display:grid;gap:1px;min-width:0}
+nav.side a .tm{font-family:var(--f-mono);font-size:11px;font-weight:400;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+nav.side a.active .tm{color:#3F8F7C}
+nav.side a.active{background:var(--accent-soft);border-color:#A9D9C9;color:#1F5C4E;font-weight:600}
+nav.side a.active .n{background:#BFE6D9;color:#1F5C4E}
+section{scroll-margin-top:16px}
+@media (max-width:1000px){
+  .layout{display:block}
+  nav.side{position:sticky;top:0;z-index:20;margin:0 -16px;max-height:none;border-radius:0;border-width:0 0 1px;display:flex;gap:6px;overflow-x:auto;padding:8px 16px;scrollbar-width:none;background:rgba(251,249,246,.94);backdrop-filter:blur(6px)}
+  nav.side::-webkit-scrollbar{display:none}
+  .side-h{display:none}
+  nav.side a{flex:none;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:13.5px}
+  nav.side a .n,nav.side a .tm{display:none}
+  section{scroll-margin-top:64px}
+}
+.eq li.key{list-style:none;margin:6px 0 0 -18px;padding:8px 12px;border-radius:9px;background:var(--warn-soft);border:1px solid #F3C9B3;color:var(--t-exec)}
+.eq li.key b{font-weight:700}
+
+@media print{nav.side{display:none}.layout{display:block}}
+
+@media print{.theme-btn,.copy,.timer,.ws-tabs,.ws-nav,nav.toc{display:none}.ws-panel[hidden]{display:grid!important}details.more>.inner{display:grid}details.more{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="topbar"><span class="ver">v3 · พ.ย. 2026</span><span class="eyebrow">สำหรับ Facilitator · UAT</span></div>
+  <h1>ไอเดียตั้งต้นของแต่ละ Activity</h1>
+  <p class="col muted">ใช้ช่วง <a href="index.html#s3">3. Brainstorm</a> กระตุ้นเมื่อโต๊ะคิดไม่ออก ให้กลุ่มคิดเองก่อน แล้วค่อยหยิบไอเดียจากหน้านี้ไปถามต่อ · <a href="index.html#s3">← กลับไปที่ Playbook</a></p>
+</header>
+
+<section id="ideas">
+  <div style="display:grid;gap:14px">
+    <div class="legend"><span><span class="tag qw">Quick win</span> ใช้ chat AI ที่อนุมัติแล้วได้เลย</span><span><span class="tag tool">Tooling</span> ต้องมี script / API / license</span><span><span class="tag inv">Investment</span> ต้องมีทักษะ coding, CI</span></div>
+    <div class="fstage">
+    <div class="fh"><span class="no">ACTIVITY 1</span><h3><i class="sw plan"></i>Test Planning</h3><span class="pct"><b>5%</b> · 917 MD</span></div>
+    <div class="fbody">
+      <div><span class="k">Input</span><ul><li>BRD / User story / CR จาก PO, BA</li><li>Release plan และ UAT cycle</li><li>Scope และ priority จาก BU</li></ul></div>
+      <div><span class="k">งานหลัก (กลุ่ม task)</span><ul><li>ศึกษา requirement, walkthrough requirement</li><li>Grooming / Refinement กับ PO/BA</li><li>Meeting / Sync / Daily</li><li>วางแผน / Estimate effort และ env</li></ul></div>
+      <div><span class="k">Output</span><ul><li>UAT test plan และ scope</li><li>Effort และ timeline ต่อ cycle</li><li>รายการ gap / คำถาม requirement</li></ul></div>
+    </div>
+    <div class="fai"><span class="k">กลุ่ม task จากข้อ 4 · จุดที่ AI ช่วยได้</span>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Meeting / Sync / Daily stand-up</b> <span class="mono muted">394 MD · 2.2%</span> · สรุป meeting notes เป็น decision และ action item พร้อม owner</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Grooming / Refinement</b> <span class="mono muted">183 MD · 1.0%</span> · <b>UAT-requirement-gap-analysis</b> อ่าน story ก่อน grooming แล้วลิสต์ gap, คำถาม และ acceptance criteria ที่ยังเทสไม่ได้</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Walkthrough / ศึกษา Requirement &amp; User Story</b> <span class="mono muted">172 MD · 1.0%</span> · สรุป story/BRD เป็น flow และ business rule และถาม-ตอบกับเอกสาร (Rovo บน Confluence)</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>วางแผน / Estimate / Scope</b> <span class="mono muted">45 MD · 0.3%</span> · ร่าง UAT plan จาก template และประมาณ effort จาก cycle ที่ผ่านมา คนเติมตัวเลขและยืนยันเอง</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>อื่น ๆ (review CR / flow)</b> <span class="mono muted">124 MD · 0.7%</span> · ให้ AI เทียบ CR กับ story และ flow เดิม แล้วสรุปว่ากระทบ scope และ TC ส่วนไหน</span></div>
+      <span class="k fai-more">ไอเดียเพิ่มเติม</span>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Risk-based scope</b> · ให้ AI จัดลำดับ story ตามความเสี่ยงจาก defect history และ prod issue ของ App เพื่อเลือกว่าจะเทสลึกตรงไหน</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Q&amp;A ของ App สำหรับคนใหม่</b> · รวม Confluence + story เดิมให้ tester ใหม่ถาม business rule ได้เอง ลดเวลา walkthrough ซ้ำ</span></div></div>
+    <div class="fhuman"><b>คนยังต้องทำ</b><span>ตกลง scope, priority และความเสี่ยงกับ PO/BU</span></div>
+  </div><div class="fstage">
+    <div class="fh"><span class="no">ACTIVITY 2</span><h3><i class="sw design"></i>Test Design</h3><span class="pct"><b>22%</b> · 3,951 MD</span></div>
+    <div class="fbody">
+      <div><span class="k">Input</span><ul><li>Requirement ที่ตอบ gap แล้ว</li><li>Figma / UI flow</li><li>Test plan และ TC Regression เดิม</li></ul></div>
+      <div><span class="k">งานหลัก (กลุ่ม task)</span><ul><li>สร้าง / เขียน TC, TCM, Test Step</li><li>Revise TC ตาม feedback หรือ CR</li><li>เตรียม TC Regression</li><li>Walkthrough / BU review TCM-TC กับ PO/BU/BA</li><li>Upload / Import TC เข้า Zephyr-Jira</li></ul></div>
+      <div><span class="k">Output</span><ul><li>TC / TCM ที่ BU review แล้ว</li><li>ไฟล์ import Zephyr-Jira</li><li>Regression suite ที่อัปเดต</li><li>Data requirement ต่อ TC</li></ul></div>
+    </div>
+    <div class="fai"><span class="k">กลุ่ม task จากข้อ 4 · จุดที่ AI ช่วยได้</span>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>สร้าง / เขียน TC, TCM, Test Step</b> <span class="mono muted">2,610 MD · 14.6%</span> · <b>UAT-test-case-generator</b> ร่าง TC แบบ positive/negative/boundary จาก story + Figma พร้อม requirement ID แล้ว peer review</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Revise / Update TC ตาม feedback หรือ CR</b> <span class="mono muted">514 MD · 2.9%</span> · ให้ AI อ่าน CR หรือ feedback คู่กับ TC เดิม แล้วชี้ TC ที่กระทบและร่างการแก้ให้</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>เตรียม TC Regression</b> <span class="mono muted">231 MD · 1.3%</span> · ให้ AI คัด regression suite ตาม change impact และหา TC ที่ซ้ำกัน</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Walkthrough / BU review TCM-TC กับ PO/BU/BA</b> <span class="mono muted">129 MD · 0.7%</span> · ต่อไปอาจจะไม่มี session review กับ PO แล้ว จะให้ AI สรุป TC map ตาม Business Requirement เป็นภาษา Business ให้ PO feedback</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Upload / Import TC เข้า Zephyr-Jira</b> <span class="mono muted">55 MD · 0.3%</span> · แปลง TC จาก Excel/Word เป็น upload template ให้ครบทุก field</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>อื่น ๆ (Add TC)</b> <span class="mono muted">413 MD · 2.3%</span> · เติม TC ทีละชุดจาก story ที่เพิ่มเข้ามา โดยให้ AI ใช้ format และ naming เดียวกับ TC เดิม</span></div>
+      <span class="k fai-more">ไอเดียเพิ่มเติม</span>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Check TC Coverage</b> · ให้ AI อ่าน Requirement คู่กับ TC เดิม แล้วเช็คว่า TC ครอบคลุมทั้งหมดไหม เช่น "นี่คือ TC กับ requirement หา requirement ที่ยังไม่มี TC"</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>ตรวจคุณภาพ TC ก่อนส่ง review</b> · ให้ AI ตรวจว่า step ชัด, expected วัดผลได้, มี precondition และ data ครบ ตาม template ของทีม</span></div></div>
+    <div class="fhuman"><b>คนยังต้องทำ</b><span>รีวิว coverage และ business logic, walkthrough และขอ sign-off จาก BU</span></div>
+  </div><div class="fstage">
+    <div class="fh"><span class="no">ACTIVITY 3</span><h3><i class="sw data"></i>Data Prep</h3><span class="pct"><b>6%</b> · 1,012 MD</span></div>
+    <div class="fbody">
+      <div><span class="k">Input</span><ul><li>TC ที่พร้อมรัน</li><li>Data requirement ต่อ TC</li><li>UAT env และ test account ที่มี</li></ul></div>
+      <div><span class="k">งานหลัก (กลุ่ม task)</span><ul><li>เตรียม test data / test account</li><li>Data สำหรับ Regression</li><li>Mock / ขอ data จากทีมอื่น</li><li>Backdate / SQL / config ข้อมูล</li></ul></div>
+      <div><span class="k">Output</span><ul><li>Data sheet ที่ผูกกับ TC</li><li>Test account พร้อมใช้</li><li>คำขอ mock / data ที่ส่งทีมอื่น</li></ul></div>
+    </div>
+    <div class="fai"><span class="k">กลุ่ม task จากข้อ 4 · จุดที่ AI ช่วยได้</span>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>เตรียม Test data / Test account</b> <span class="mono muted">794 MD · 4.4%</span> · สร้าง synthetic data ไทย (เลขบัตร checksum ถูก, อายุขอบ) และทำ data checklist ต่อ TC ห้ามใช้ข้อมูล production</span></div>
+      <div class="fai-row"><span class="tag tool">Tooling</span><span><b>Data สำหรับ Regression</b> <span class="mono muted">131 MD · 0.7%</span> · ทำ data pool กลางที่ใช้ซ้ำได้ และติดตามว่า account ไหนถูกใช้ไปแล้ว</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Mock / ขอ Data จากทีมอื่น</b> <span class="mono muted">50 MD · 0.3%</span> · ร่าง data request ที่ครบทุก field และร่าง mock payload (JSON) ให้ทีมที่ทำ mock</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Backdate / SQL / Config ข้อมูล</b> <span class="mono muted">31 MD · 0.2%</span> · AI ช่วยเขียน SQL หรือ script เราตรวจและรันเองบน test DB</span></div>
+      <span class="k fai-more">ไอเดียเพิ่มเติม</span>
+      <div class="fai-row"><span class="tag tool">Tooling</span><span><b>ค้น test account ด้วยภาษาคน</b> · ถาม data pool ว่า "ขอ account อายุ 20 ปี มีสินเชื่อค้าง 1 ตัว" แล้วได้ account ที่ตรงเงื่อนไขและยังว่าง</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Data cleanup checklist</b> · ให้ AI ทำรายการ data ที่ต้อง reset หรือคืนหลังจบรอบ เพื่อให้รอบถัดไปไม่ต้องเตรียมใหม่</span></div></div>
+    <div class="fhuman"><b>คนยังต้องทำ</b><span>ยืนยันว่า data ถูกเงื่อนไขจริง และ<b>ไม่ใช้ข้อมูลลูกค้าจริงหรือ PII</b></span></div>
+  </div><div class="fstage">
+    <div class="fh"><span class="no">ACTIVITY 4</span><h3><i class="sw exec"></i>Execution (UAT + Regression)</h3><span class="pct"><b>52%</b> · 9,360 MD</span></div>
+    <div class="fbody">
+      <div><span class="k">Input</span><ul><li>TC + data ที่พร้อม</li><li>Build บน UAT env</li><li>Run sheet / ลำดับการรัน</li></ul></div>
+      <div><span class="k">งานหลัก (กลุ่ม task)</span><ul><li>Execute TC ตาม cycle UAT (40%)</li><li>Execute Regression ตาม release (12%)</li><li>เก็บ evidence / update ผล</li><li>Support / standby กับ Dev, PVT, Exploratory</li></ul></div>
+      <div><span class="k">Output</span><ul><li>ผล Pass / Fail ใน Zephyr</li><li>Evidence (screenshot, video)</li><li>รายการ Fail ที่ต้อง log defect</li></ul></div>
+    </div>
+    <div class="fai"><span class="k">กลุ่ม task จากข้อ 4 · จุดที่ AI ช่วยได้</span>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Execute TC ตาม cycle UAT</b> <span class="mono muted">6,314 MD · 35.3%</span> · AI จัด daily run sheet ตาม env, data, login role ลด setup ซ้ำ และร่าง actual result จาก screenshot โดย tester ตัดสิน Pass/Fail เอง</span></div>
+      <div class="fai-row"><span class="tag tool">Tooling</span><span><b>Execute Regression ตาม release</b> <span class="mono muted">2,215 MD · 12.4%</span> · ใช้ <b>Maestro</b> (ทีมกำลัง explore) automate flow บน mobile ทั้ง iOS และ Android เริ่มจาก TC ที่รันบ่อยและนิ่งที่สุด 20% เช่น NEXT (Regression 4.7%), Paotang (2.4%) และ Digital Lotto (1.5%) ส่วน web portal ใช้ Playwright agents</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Support / Standby / Walkthrough กับ Dev</b> <span class="mono muted">325 MD · 1.8%</span> · AI สรุปอาการปัญหา, log, ขั้นตอน reproduce ให้ dev เข้าใจในข้อความเดียว และค้นปัญหาที่เคยเจอใน Confluence</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>PVT / Production verification</b> <span class="mono muted">144 MD · 0.8%</span> · สร้าง PVT checklist จาก release note และ scope ของ release</span></div>
+      <div class="fai-row"><span class="tag tool">Tooling</span><span><b>เก็บ Evidence / Update ผล</b> <span class="mono muted">128 MD · 0.7%</span> · รวม screenshot เป็นเอกสาร evidence ตั้งชื่อตาม TC และใส่ caption ให้อัตโนมัติ</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Exploratory / Figma-UI comparison</b> <span class="mono muted">68 MD · 0.4%</span> · AI คิด exploratory charter (timeout, duplicate submit, locale) และเทียบหน้าจอจริงกับ Figma</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>อื่น ๆ</b> <span class="mono muted">166 MD · 0.9%</span> · ให้แต่ละโต๊ะเติมจากงานจริงของ App ตัวเอง</span></div>
+      <span class="k fai-more">ไอเดียเพิ่มเติม</span>
+      <div class="fai-row"><span class="tag tool">Tooling</span><span><b>Execute TC: บันทึกผล</b> · Bulk update ผลจาก Excel ที่รีวิวแล้วลง Zephyr ผ่าน API เลิกกรอกซ้ำสองที่</span></div>
+      <div class="fai-row"><span class="tag tool">Tooling</span><span><b>Prepare doc for defect logging</b> · AI Execute และ Auto prepare doc for defect logging</span></div>
+      <div class="fai-row"><span class="tag tool">Tooling</span><span><b>เขียน script จากภาษาคนด้วย Maestro</b> · Tester เขียนขั้นตอนเป็นภาษาคน ให้ AI สร้าง Maestro flow แล้ว tester รีวิวและรันบน test env ห้ามใช้ credential จริง</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Readiness check ก่อนเริ่มรอบ</b> · ให้ AI ทำ checklist env, build version, feature flag และ account ก่อนเริ่ม execute เพื่อลดการเทสบน build ผิด</span></div></div>
+    <div class="fhuman"><b>คนยังต้องทำ</b><span>กดเทสบนเครื่องจริง สังเกตพฤติกรรม และตัดสิน Pass / Fail เอง (ดูกล่อง Human-in-the-loop ด้านล่าง)</span></div>
+  </div><div class="fstage">
+    <div class="fh"><span class="no">ACTIVITY 5</span><h3><i class="sw defect"></i>Defect Mgmt</h3><span class="pct"><b>14%</b> · 2,505 MD</span></div>
+    <div class="fbody">
+      <div><span class="k">Input</span><ul><li>ผล Fail + evidence</li><li>Fix note / build ใหม่จาก Dev</li><li>Defect list เดิมใน Jira</li></ul></div>
+      <div><span class="k">งานหลัก (กลุ่ม task)</span><ul><li>Retest defect</li><li>Log / raise defect บน Jira</li><li>Prod issue / incident</li><li>Follow up / triage / clarify</li><li>Support &amp; รอ fix</li></ul></div>
+      <div><span class="k">Output</span><ul><li>Defect ใน Jira ที่ step และ evidence ครบ</li><li>สถานะ retest / close</li><li>Defect summary สำหรับ triage</li></ul></div>
+    </div>
+    <div class="fai"><span class="k">กลุ่ม task จากข้อ 4 · จุดที่ AI ช่วยได้</span>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Retest defect</b> <span class="mono muted">1,252 MD · 7.0%</span> · สร้าง retest checklist และ TC รอบข้างที่ควรเทสซ้ำจาก fix description และจัด retest เป็นรอบเดียวกัน</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Log / Raise defect บน Jira</b> <span class="mono muted">647 MD · 3.6%</span> · โน้ตดิบ + screenshot → Jira bug มาตรฐาน (title, steps, expected/actual, env, severity ที่แนะนำ, link TC) และหา defect ซ้ำก่อน log</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Prod issue / Incident</b> <span class="mono muted">181 MD · 1.0%</span> · สรุป incident และหา TC หรือ defect เดิมที่เกี่ยวข้อง</span></div>
+      <div class="fai-row"><span class="tag tool">Tooling</span><span><b>Follow up / Triage / Clarify</b> <span class="mono muted">147 MD · 0.8%</span> · จับกลุ่ม defect ซ้ำและสรุปสถานะรายวันก่อน triage (Rovo ถ้า plan รองรับ)</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Support &amp; รอ fix</b> <span class="mono muted">139 MD · 0.8%</span> · ทำ aging report ของ defect ที่ค้าง และร่างข้อความ follow-up ให้ dev</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>อื่น ๆ</b> <span class="mono muted">140 MD · 0.8%</span> · ให้แต่ละโต๊ะเติมจากงานจริงของ App ตัวเอง</span></div>
+      <span class="k fai-more">ไอเดียเพิ่มเติม</span>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Defect pattern รายเดือน</b> · ให้ AI จัดกลุ่ม defect ตาม module และสาเหตุ แล้วส่งกลับไปเพิ่ม TC ใน Test Design รอบหน้า</span></div>
+      <div class="fai-row"><span class="tag inv">Investment</span><span><b>Retest ด้วย automation</b> · ถ้า flow นั้นมี Maestro script แล้ว ให้รัน retest และ regression รอบข้างอัตโนมัติหลัง dev deploy fix</span></div></div>
+    <div class="fhuman"><b>คนยังต้องทำ</b><span>ยืนยัน severity, retest บนเครื่องจริง และตัดสินใจ close</span></div>
+  </div><div class="fstage">
+    <div class="fh"><span class="no">ACTIVITY 6</span><h3><i class="sw report"></i>Report</h3><span class="pct"><b>1%</b> · 163 MD</span></div>
+    <div class="fbody">
+      <div><span class="k">Input</span><ul><li>ผล execution จาก Zephyr</li><li>สถานะ defect จาก Jira</li><li>Test plan และ exit criteria</li></ul></div>
+      <div><span class="k">งานหลัก (กลุ่ม task)</span><ul><li>Daily report / progress</li><li>Sign-off / summary / close</li><li>Review test result / evidence</li><li>Coverage matrix / dashboard</li></ul></div>
+      <div><span class="k">Output</span><ul><li>Daily report</li><li>UAT summary และ sign-off</li><li>Lesson learned ของ release</li></ul></div>
+    </div>
+    <div class="fai"><span class="k">กลุ่ม task จากข้อ 4 · จุดที่ AI ช่วยได้</span>
+      <div class="fai-row"><span class="tag tool">Tooling</span><span><b>Daily report / Progress</b> <span class="mono muted">97 MD · 0.5%</span> · <b>UAT-test-report-generator</b> (In progress) ร่าง daily report โดยดึงตัวเลขจาก Zephyr ลง template อัตโนมัติ ตัวเลขต้องมาจากแหล่งจริง</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Sign-off / Summary / Close</b> <span class="mono muted">25 MD · 0.1%</span> · ร่าง exit report เทียบกับ exit criteria ของ plan และสรุป lesson learned ของ release</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Review test result / Evidence</b> <span class="mono muted">23 MD · 0.1%</span> · ตรวจว่า evidence และผลครบทุก TC ก่อนส่ง</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>Coverage matrix / Dashboard</b> <span class="mono muted">8 MD · &lt;0.1%</span> · สร้าง traceability matrix requirement ↔ TC ↔ defect</span></div>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>อื่น ๆ</b> <span class="mono muted">11 MD · 0.1%</span> · ให้แต่ละโต๊ะเติมจากงานจริงของ App ตัวเอง</span></div>
+      <span class="k fai-more">ไอเดียเพิ่มเติม</span>
+      <div class="fai-row"><span class="tag qw">Quick win</span><span><b>สรุปสำหรับผู้บริหาร</b> · ให้ AI ย่อผล UAT เป็นภาษา business 5 บรรทัด: ความเสี่ยงที่เหลือ, defect ค้าง และข้อเสนอ Go / No-go ให้คนตัดสิน</span></div>
+      <div class="fai-row"><span class="tag tool">Tooling</span><span><b>Effort dashboard จาก timesheet</b> · จัดกลุ่ม timesheet เป็น 6 activity อัตโนมัติ เพื่อดูว่า pilot AI ลด MD ของกลุ่ม task ไหนได้จริง</span></div></div>
+    <div class="fhuman"><b>คนยังต้องทำ</b><span>ตีความผล ตัดสิน Go / No-go และเซ็น sign-off</span></div>
+  </div>
+  </div>
+</section>
+
+<footer>Playbook v3 · พ.ย. 2026 · หน้าเสริมสำหรับ facilitator · ข้อมูล MD/% มาจาก timesheet ม.ค.–มิ.ย. 2026 เป็นค่าประมาณ</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,51 @@
+﻿Run#,TC ID,Platform,Account,Merchant,Amount,Expected Special,Expected Nationwide,Expected Net,Actual Special,Actual Nationwide,Actual Net,Result,Evidence,Note
+1,TC-ENT-01,iOS,iOS-01 (ACC-A),-,-,-,-,-,-,-,-,Pass,EVD_TC-ENT-01_iOS_01.png,"ปุ่ม ""ใช้คูปองอาหาร/ท่องเที่ยว"" กดได้ → เข้าหน้าสแกน QR"
+2,TC-UI-01,iOS,iOS-01 (ACC-A),MER-MAIN-01,2500,0,1250,1250,0,1250,1250,Pass,EVD_TC-UI-01_iOS_01.png,"[full] แสดง -1,250 / 1,250 มี comma · ดูอย่างเดียว กดย้อนกลับ"
+3,TC-UI-03,iOS,iOS-01 (ACC-A),MER-MAIN-01,3,0,1.50,1.50,0,1.50,1.50,Pass,EVD_TC-UI-03_iOS_01.png,"[full] ยอด 3: -1.50 / 1.50 · ยอด 2,000: -1,000 ไม่แสดง .00 · ดูอย่างเดียว"
+4,TC-UI-04,iOS,iOS-01 (ACC-A),MER-MAIN-01,2000,0,1000,1000,0,1000,1000,Pass,EVD_TC-UI-04_iOS_01.png | EVD_TC-UI-04_iOS_02.png,"[full] รอบ 1 แสดงครบ 2 บรรทัด พิเศษ ""0 บาท"" สีดำ · รอบ 2 (ACC-E) ตรวจบน iOS-06 ก่อนรัน TC-SC-16 → EVD _02"
+5,TC-BOX-01,iOS,iOS-01 (ACC-A),MER-MAIN-01,2000,0,1000,1000,0,1000,1000,Pass,EVD_TC-BOX-01_iOS_01.png,[full] ไม่มีกล่องสีส้ม · กดยืนยันแล้วไปหน้า PIN ทันที ไม่มี popup · ออกจากหน้า PIN ไม่จ่าย
+6,TC-BOX-02,iOS,iOS-01 (ACC-A),MER-MAIN-01,5000,0,1500,3500,0,1500,3500,Pass,EVD_TC-BOX-02_iOS_01.png,"[partial] กล่อง + popup ""ใช้ได้ไม่เต็มจำนวน"" ข้อความตรง spec"
+7,TC-BOX-04,iOS,iOS-01 (ACC-A),MER-MAIN-01,5000,0,1500,3500,0,1500,3500,Pass,EVD_TC-BOX-04_iOS_01.png,[partial] กด ยกเลิก → popup ปิด อยู่หน้า Confirm ตัวเลขเดิม
+8,TC-NEG-01,iOS,iOS-01 (ACC-A),MER-SUB-01,5000,คงเหลือ 500,คงเหลือ 1500,-,คงเหลือ 500,คงเหลือ 1500,-,Pass,EVD_TC-NEG-01_iOS_01.png,ยกเลิกที่ popup แล้วเปิดหน้ายอดคูปอง · expected/actual = ยอดคงเหลือ
+9,TC-NEG-02,iOS,iOS-01 (ACC-A),MER-SUB-01,2000,คงเหลือ 500,คงเหลือ 1500,-,คงเหลือ 500,คงเหลือ 1500,-,Pass,EVD_TC-NEG-02_iOS_01.png,PIN ผิด 1 ครั้ง แล้วปิดหน้า PIN · expected/actual = ยอดคงเหลือ
+10,TC-UI-02,iOS,iOS-01 (ACC-A),MER-MAIN-01,21.11,0,10.55,10.56,0,10.56,10.55,Fail,EVD_TC-UI-02_iOS_01.png | EVD_TC-UI-02_iOS_02.png,[full] Confirm แสดง -10.56 (ปัดขึ้น) และสุทธิ 10.55 แทน -10.55 / 10.56 · slip ตัด G Wallet 10.56 และคงเหลือ 500/1489.45 ถูกต้อง → ผิดเฉพาะการแสดงผล · DEF-02 · ดู GAP-07
+11,TC-MC-03,iOS,iOS-02 (ACC-A),MER-MAIN-01,3000,0,1500,1500,0,1500,1500,Pass,EVD_TC-MC-03_iOS_01.png | EVD_TC-MC-03_iOS_02.png,[full] ยอดก่อน 500/1500 → หลัง 500/0 (ACC-C)
+12,TC-BOX-03,iOS,iOS-02 (ACC-C),MER-MAIN-01,2000,0,0,2000,0,0,2000,Pass,EVD_TC-BOX-03_iOS_01.png,"[zero] กล่อง + popup ""ไม่ใช้คูปอง"" ข้อความตรง spec (ดู GAP-15)"
+13,TC-MC-07,iOS,iOS-02 (ACC-C),MER-MAIN-01,2000,0,0,2000,0,0,2000,Pass,EVD_TC-MC-07_iOS_01.png | EVD_TC-MC-07_iOS_02.png,[zero] ยอดก่อน 500/0 → หลัง 500/0 (ACC-C) · คูปองพิเศษ 500 ไม่ถูกแตะ
+14,TC-SC-18,iOS,iOS-02 (ACC-C),MER-SUB-01,2000,500,0,1500,500,0,1500,Pass,EVD_TC-SC-18_iOS_01.png | EVD_TC-SC-18_iOS_02.png,[partial] ยอดก่อน 500/0 → หลัง 0/0 (ACC-G)
+15,TC-BOX-05,iOS,iOS-02 (ACC-G),MER-SUB-01,2000,0,0,2000,0,0,2000,Pass,EVD_TC-BOX-05_iOS_01.png,"[zero] popup ""ไม่ใช้คูปอง"" → กด ยืนยัน → ไปหน้า PIN ยอด G Wallet 2,000 · จ่ายต่อเป็น Run ถัดไป"
+16,TC-SC-19,iOS,iOS-02 (ACC-G),MER-SUB-01,2000,0,0,2000,0,0,2000,Pass,EVD_TC-SC-19_iOS_01.png | EVD_TC-SC-19_iOS_02.png,[zero] ยอดก่อน 0/0 → หลัง 0/0 (ACC-G) · ต่อจาก TC-BOX-05 (transaction เดียวกัน)
+17,TC-MC-08,iOS,iOS-02 (ACC-G),MER-MAIN-01,2000,0,0,2000,0,0,2000,Pass,EVD_TC-MC-08_iOS_01.png | EVD_TC-MC-08_iOS_02.png,[zero] ยอดก่อน 0/0 → หลัง 0/0 (ACC-G)
+18,TC-MC-04,iOS,iOS-03 (ACC-A),MER-MAIN-01,5000,0,1500,3500,0,1500,3500,Pass,EVD_TC-MC-04_iOS_01.png | EVD_TC-MC-04_iOS_02.png,[partial] ยอดก่อน 500/1500 → หลัง 500/0 (ACC-C) · เก็บ account นี้ไว้เป็น ACC-C สำรองสำหรับ retest
+19,TC-MC-02,iOS,iOS-04 (ACC-A),MER-MAIN-01,600,0,300,300,0,300,300,Pass,EVD_TC-MC-02_iOS_01.png | EVD_TC-MC-02_iOS_02.png,[full] ยอดก่อน 500/1500 → หลัง 500/1200 (ยอด 500/1200) · ไม่มียอดขั้นต่ำ (CR C5)
+20,TC-MC-01,iOS,iOS-04 (ยอด 500/1200),MER-MAIN-01,2000,0,1000,1000,0,1000,1000,Pass,EVD_TC-MC-01_iOS_01.png | EVD_TC-MC-01_iOS_02.png,[full] ยอดก่อน 500/1200 → หลัง 500/200 (ACC-H) · ยอดก่อนรันไม่ตรง precondition (ACC-A) แต่ทั่วไทย ≥ entitlement ผลไม่เปลี่ยน · TC owner อนุมัติแล้ว
+21,TC-MC-06,iOS,iOS-04 (ACC-H),MER-MAIN-01,900,0,200,700,0,200,700,Pass,EVD_TC-MC-06_iOS_01.png | EVD_TC-MC-06_iOS_02.png,[partial] ยอดก่อน 500/200 → หลัง 500/0 (ACC-C) · ได้ ACC-H จาก chain ไม่ต้อง mock
+22,TC-MC-05,iOS,iOS-05 (ACC-B),MER-MAIN-01,2000,0,400,1600,100,400,1500,Fail,EVD_TC-MC-05_iOS_01.png | EVD_TC-MC-05_iOS_02.png | EVD_TC-MC-05_iOS_03.png,[partial] ยอดก่อน 500/400 → หลังจริง 400/0 (expected 500/0) · app ตัดคูปองพิเศษ 100 ในร้านเมืองหลัก · DEF-01 · ต้อง mock iOS-05 เป็น ACC-B ใหม่ก่อน retest
+23,TC-SC-11,iOS,iOS-06 (ACC-A),MER-SUB-01,1000,500,0,500,500,0,500,Pass,EVD_TC-SC-11_iOS_01.png | EVD_TC-SC-11_iOS_02.png,[full] ยอดก่อน 500/1500 → หลัง 0/1500 (ACC-E)
+24,TC-SC-16,iOS,iOS-06 (ACC-E),MER-SUB-01,2000,0,1000,1000,0,1000,1000,Pass,EVD_TC-SC-16_iOS_01.png | EVD_TC-SC-16_iOS_02.png,[full] ยอดก่อน 0/1500 → หลัง 0/500 (ยอด 0/500) · ได้ ACC-E จาก TC-SC-11 พอดี
+25,TC-MC-09,iOS,iOS-07 (ACC-D),MER-MAIN-01,5000,0,2500,2500,0,2500,2500,Pass,EVD_TC-MC-09_iOS_01.png | EVD_TC-MC-09_iOS_02.png,[full] ยอดก่อน 1000/3000 → หลัง 1000/500 (ยอด 1000/500) · 2 สิทธิ
+26,TC-SC-20,iOS,iOS-08 (ACC-D),MER-SUB-01,5000,1000,1500,2500,1000,1500,2500,Pass,EVD_TC-SC-20_iOS_01.png | EVD_TC-SC-20_iOS_02.png,[full] ยอดก่อน 1000/3000 → หลัง 0/1500 (ACC-E) · 2 สิทธิ
+27,TC-SC-10,iOS,iOS-09 (ACC-A),MER-SUB-01,2000,500,500,1000,500,500,1000,Pass,EVD_TC-SC-10_iOS_01.png | EVD_TC-SC-10_iOS_02.png,[full] ยอดก่อน 500/1500 → หลัง 0/1000 (ยอด 0/1000)
+28,TC-SC-12,iOS,iOS-10 (ACC-A),MER-SUB-01,600,300,0,300,300,0,300,Pass,EVD_TC-SC-12_iOS_01.png | EVD_TC-SC-12_iOS_02.png,[full] ยอดก่อน 500/1500 → หลัง 200/1500 (ยอด 200/1500) · ไม่มียอดขั้นต่ำ (CR C5)
+29,TC-SC-13,iOS,iOS-11 (ACC-A),MER-SUB-01,4000,500,1500,2000,500,1500,2000,Pass,EVD_TC-SC-13_iOS_01.png | EVD_TC-SC-13_iOS_02.png,[full] ยอดก่อน 500/1500 → หลัง 0/0 (ACC-G) · หลังรันขอ backend reset เป็น ACC-A (รอ ~2 ชม.)
+30,TC-SC-14,iOS,iOS-11 (ACC-A),MER-SUB-01,5000,500,1500,3000,500,1500,3000,Pass,EVD_TC-SC-14_iOS_01.png | EVD_TC-SC-14_iOS_02.png,[partial] ยอดก่อน 500/1500 → หลัง 0/0 (ACC-G) · รันหลัง reset
+31,TC-SC-15,iOS,iOS-12 (ACC-H),MER-SUB-01,2000,500,200,1300,500,200,1300,Pass,EVD_TC-SC-15_iOS_01.png | EVD_TC-SC-15_iOS_02.png,[partial] ยอดก่อน 500/200 → หลัง 0/0 (ACC-G) · ยอดตั้งต้น mock โดย backend
+32,TC-SC-17,iOS,iOS-13 (ACC-I),MER-SUB-01,2000,0,300,1700,0,300,1700,Pass,EVD_TC-SC-17_iOS_01.png | EVD_TC-SC-17_iOS_02.png,[partial] ยอดก่อน 0/300 → หลัง 0/0 (ACC-G) · ยอดตั้งต้น mock โดย backend
+33,TC-ENT-02,iOS,iOS-14 (ACC-A),-,-,-,-,-,-,-,-,Pass,EVD_TC-ENT-02_iOS_01.png | EVD_TC-ENT-02_iOS_02.png,voucher สถานะ B และ C อย่างละรอบ → ไม่มีปุ่ม/กดไม่ได้ทั้ง 2 รอบ · EVD _01 (B) _02 (C)
+34,TC-NEG-04,iOS,iOS-15 (ACC-A),MER-SUB-02,2000,500,500,1000,-,-,-,Blocked,-,Blocked: UAT env ยังไม่มีร้านที่ลงทะเบียนในจังหวัดเมืองรองจริง (MER-SUB-01 ตั้ง cityType ผ่าน config ไม่ได้มาจากจังหวัด) รันแล้วพิสูจน์ CR C2 ไม่ได้ · ขอทีม Merchant สร้าง MER-SUB-02
+35,TC-ENT-01,Android,AND-01 (ACC-A),-,-,-,-,-,-,-,-,Pass,EVD_TC-ENT-01_Android_01.png,ปุ่มกดได้ → เข้าหน้าสแกน QR
+36,TC-UI-01,Android,AND-01 (ACC-A),MER-MAIN-01,2500,0,1250,1250,0,1250,1250,Pass,EVD_TC-UI-01_Android_01.png,[full] แสดง comma ครบ · ดูอย่างเดียว
+37,TC-UI-04,Android,AND-01 (ACC-A),MER-MAIN-01,2000,0,1000,1000,0,1000,1000,Pass,EVD_TC-UI-04_Android_01.png | EVD_TC-UI-04_Android_02.png,[full] รอบ 1 ครบ 2 บรรทัด · รอบ 2 (ACC-E) ตรวจบน AND-06 หลัง TC-SC-20 → EVD _02
+38,TC-BOX-02,Android,AND-01 (ACC-A),MER-MAIN-01,5000,0,1500,3500,0,1500,3500,Pass,EVD_TC-BOX-02_Android_01.png,[partial] กล่อง + popup ไม่เต็มจำนวน
+39,TC-NEG-01,Android,AND-01 (ACC-A),MER-SUB-01,5000,คงเหลือ 500,คงเหลือ 1500,-,คงเหลือ 500,คงเหลือ 0,-,Fail,EVD_TC-NEG-01_Android_01.png | EVD_TC-NEG-01_Android_02.png,"กด ยกเลิก ที่ popup แล้วยอดทั่วไทยหายจาก 1,500 เป็น 0 (logout/login แล้วยังเป็น 0 · ไม่มีรายการใน history) · iOS Run#8 Pass · DEF-03 · AND-01 ต้อง reset ก่อน retest"
+40,TC-MC-04,Android,AND-02 (ACC-A),MER-MAIN-01,5000,0,1500,3500,0,1500,3500,Pass,EVD_TC-MC-04_Android_01.png | EVD_TC-MC-04_Android_02.png,[partial] ยอดก่อน 500/1500 → หลัง 500/0 (ACC-C)
+41,TC-BOX-03,Android,AND-02 (ACC-C),MER-MAIN-01,2000,0,0,2000,0,0,2000,Pass,EVD_TC-BOX-03_Android_01.png,[zero] กล่อง + popup แบบไม่ใช้คูปอง
+42,TC-MC-07,Android,AND-02 (ACC-C),MER-MAIN-01,2000,0,0,2000,0,0,2000,Pass,EVD_TC-MC-07_Android_01.png | EVD_TC-MC-07_Android_02.png,[zero] ยอดก่อน 500/0 → หลัง 500/0 (ACC-C)
+43,TC-SC-18,Android,AND-02 (ACC-C),MER-SUB-01,2000,500,0,1500,500,0,1500,Pass,EVD_TC-SC-18_Android_01.png | EVD_TC-SC-18_Android_02.png,[partial] ยอดก่อน 500/0 → หลัง 0/0 (ACC-G)
+44,TC-MC-01,Android,AND-03 (ACC-A),MER-MAIN-01,2000,0,1000,1000,0,1000,1000,Pass,EVD_TC-MC-01_Android_01.png | EVD_TC-MC-01_Android_02.png,[full] ยอดก่อน 500/1500 → หลัง 500/500 (ยอด 500/500)
+45,TC-UI-02,Android,AND-04 (ACC-A),MER-MAIN-01,21.11,0,10.55,10.56,0,10.55,10.56,Pass,EVD_TC-UI-02_Android_01.png | EVD_TC-UI-02_Android_02.png,[full] ยอดก่อน 500/1500 → หลัง 500/1489.45 (ยอด 500/1489.45) · Android แสดง -10.55 / 10.56 ถูกต้อง (ต่างจาก iOS)
+46,TC-MC-09,Android,AND-05 (ACC-D),MER-MAIN-01,5000,0,2500,2500,0,2500,2500,Pass,EVD_TC-MC-09_Android_01.png | EVD_TC-MC-09_Android_02.png,[full] ยอดก่อน 1000/3000 → หลัง 1000/500 (ยอด 1000/500) · 2 สิทธิ
+47,TC-SC-20,Android,AND-06 (ACC-D),MER-SUB-01,5000,1000,1500,2500,1000,1500,2500,Pass,EVD_TC-SC-20_Android_01.png | EVD_TC-SC-20_Android_02.png,[full] ยอดก่อน 1000/3000 → หลัง 0/1500 (ACC-E) · 2 สิทธิ
+48,TC-SC-10,Android,AND-07 (ACC-A),MER-SUB-01,2000,500,500,1000,500,500,1000,Pass,EVD_TC-SC-10_Android_01.png | EVD_TC-SC-10_Android_02.png,[full] ยอดก่อน 500/1500 → หลัง 0/1000 (ยอด 0/1000)
+49,TC-SC-14,Android,AND-08 (ACC-A),MER-SUB-01,5000,500,1500,3000,500,1500,3000,Pass,EVD_TC-SC-14_Android_01.png | EVD_TC-SC-14_Android_02.png,[partial] ยอดก่อน 500/1500 → หลัง 0/0 (ACC-G)
+50,TC-NEG-03,Android,AND-09 (ACC-A),MER-SUB-01,2000,คงเหลือ 500,คงเหลือ 1500,-,คงเหลือ 500,คงเหลือ 1500,-,Pass,EVD_TC-NEG-03_Android_01.png,"G Wallet 100 < ยอดสุทธิ 1,000 → จ่ายไม่สำเร็จหลังใส่ PIN · expected/actual = ยอดคงเหลือ"

@@ -1,0 +1,30 @@
+{
+  "fetchedAt": "2026-11-16T12:00:00Z",
+  "project": "MOCK",
+  "release": "MOCK-101_Coupon_Release",
+  "note": "ข้อมูล mock สำหรับ workshop เท่านั้น นับจาก MOCK-101_04_ExecutionReport_202611290712.csv",
+  "totalCyclesInVersion": 2,
+  "cycles": [
+    {
+      "name": "UAT_MOCK-101_Coupon_iOS",
+      "total": 34,
+      "executed": 33,
+      "status": {
+        "PASS": 31,
+        "FAIL": 2,
+        "BLOCKED": 1
+      },
+      "folderCount": 1
+    },
+    {
+      "name": "UAT_MOCK-101_Coupon_AND",
+      "total": 16,
+      "executed": 16,
+      "status": {
+        "PASS": 15,
+        "FAIL": 1
+      },
+      "folderCount": 1
+    }
+  ]
+}
